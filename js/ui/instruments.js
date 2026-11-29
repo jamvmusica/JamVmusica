@@ -1,7 +1,6 @@
 import { ROLES } from '../core/roles.js';
 import { ROLE_SOUNDS } from '../audio/instruments.js';
 import { isSoundOn } from '../audio/engine.js';
-import { burst } from '../fx/confetti.js';
 import { el } from './dom.js';
 
 export const PICK_ROLE_EVENT = 'jam:pick-role';
@@ -37,7 +36,7 @@ function card(role, index) {
  * @param {HTMLElement} track
  */
 export function renderInstruments(track) {
-  track.replaceChildren(...ROLES.map(card));
+  track.replaceChildren(...ROLES.filter((role) => role.instrument).map(card));
   track.addEventListener('click', (e) => {
     const target = e.target instanceof Element ? e.target : null;
     const pickBtn = target?.closest('[data-pick]');
@@ -51,7 +50,6 @@ export function renderInstruments(track) {
     item.classList.remove('is-hit');
     void item.offsetWidth;
     item.classList.add('is-hit');
-    if (!isSoundOn()) burst(e.clientX, e.clientY, { count: 40, power: 7 });
   });
 }
 

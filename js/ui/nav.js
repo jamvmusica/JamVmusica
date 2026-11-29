@@ -1,19 +1,33 @@
+import { isSoundOn } from '../audio/engine.js';
+
+/** @param {HTMLElement} btn */
+export function syncSoundButton(btn) {
+  const on = isSoundOn();
+  btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-label', on ? 'השתקת סאונד' : 'הפעלת סאונד');
+  btn.classList.toggle('is-on', on);
+}
+
 /**
- * Nav: scrolled state, progress line, active section link, and the
- * date-and-countdown chip that appears once the event section has scrolled away.
- * @param {{ nav: HTMLElement, progress: HTMLElement, links: HTMLAnchorElement[], eventSection?: HTMLElement | null, ScrollTrigger?: any }} parts
+ * Glass nav: scrolled state, progress line, active section link and the sound toggle.
+ * @param {{ nav: HTMLElement, progress: HTMLElement, soundBtn: HTMLElement, links: HTMLAnchorElement[], ScrollTrigger?: any, onToggleSound: (on: boolean) => Promise<unknown> }} parts
  */
-export function initNav({ nav, progress, links, eventSection, ScrollTrigger }) {
+export function initNav({ nav, progress, soundBtn, links, ScrollTrigger, onToggleSound }) {
   const onScroll = () => {
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     progress.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`;
     nav.classList.toggle('is-scrolled', window.scrollY > 30);
-    const upcoming = !document.documentElement.classList.contains('is-past');
-    if (eventSection) nav.classList.toggle('has-when', upcoming && eventSection.getBoundingClientRect().bottom < nav.offsetHeight);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
   onScroll();
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', async () => {
+      await onToggleSound(!isSoundOn());
+      syncSoundButton(soundBtn);
+    });
+    syncSoundButton(soundBtn);
+  }
 
   if (!ScrollTrigger) return;
   links.forEach((link) => {

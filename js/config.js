@@ -9,7 +9,7 @@ export const JAMUSICA_CONFIG = Object.freeze({
   adminPin: '2026',
   googleSheetsWebhookUrl: '',
   featuredEvent: {
-    tag: 'חוגגים יום הולדת לאיילה!',
+    tag: '',
     title: 'ג׳אםהולדת לאיילה',
     celebrant: 'איילה',
     isoDate: '2026-12-06',
