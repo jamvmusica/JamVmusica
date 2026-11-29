@@ -94,6 +94,19 @@ test('sanitizeConfig falls back per field', () => {
   assert.equal(c.featuredEvent.durationHours, JAMUSICA_CONFIG.featuredEvent.durationHours);
   assert.equal(c.nextJam.comingSoon, true);
   assert.deepEqual(c.extraJams, [{ title: 'A', isoDate: '', venue: 'X' }]);
+  const withVideos = sanitizeConfig({
+    extraJams: [{
+      title: 'ג׳אםהולדת לאורן',
+      isoDate: '2026-11-19',
+      videos: 'https://www.youtube.com/playlist?list=PLGsh4ytr2GF0'
+    }, {
+      title: 'בלי קישור',
+      isoDate: '2026-01-01',
+      videos: 'javascript:alert(1)'
+    }]
+  }, JAMUSICA_CONFIG);
+  assert.equal(withVideos.extraJams[0].videos, 'https://www.youtube.com/playlist?list=PLGsh4ytr2GF0');
+  assert.equal('videos' in withVideos.extraJams[1], false);
   assert.equal(c.film.src, '');
   assert.equal(c.film.frameCount, 0);
 });
@@ -102,7 +115,8 @@ test('mergeConfig overlays partial saved config', () => {
   const merged = mergeConfig(JAMUSICA_CONFIG, { featuredEvent: { price: 120 }, extraJams: 'nope' });
   assert.equal(merged.featuredEvent.price, 120);
   assert.equal(merged.featuredEvent.title, JAMUSICA_CONFIG.featuredEvent.title);
-  assert.deepEqual(merged.extraJams, []);
+  assert.equal(merged.extraJams[0].title, 'ג׳אםהולדת לאורן');
+  assert.equal(merged.extraJams[0].videos, 'https://www.youtube.com/playlist?list=PLGsh4ytr2GF0');
   assert.equal(mergeConfig(JAMUSICA_CONFIG, null).adminPin, '2026');
 });
 

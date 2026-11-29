@@ -107,6 +107,7 @@ export function initAdmin({ logo, getConfig, defaults, onChange, onSingleTap, lo
       el('input', { type: 'text', value: jam.title, 'aria-label': 'שם הג׳אם', 'data-i': i, 'data-f': 'title', maxlength: 80 }),
       el('input', { type: 'date', value: jam.isoDate, 'aria-label': 'תאריך', 'data-i': i, 'data-f': 'isoDate', dir: 'ltr' }),
       el('input', { type: 'text', value: jam.venue, 'aria-label': 'מיקום', 'data-i': i, 'data-f': 'venue', maxlength: 120 }),
+      el('input', { type: 'url', value: jam.videos || '', placeholder: 'קישור לסרטונים', 'aria-label': 'קישור לסרטונים', 'data-i': i, 'data-f': 'videos', dir: 'ltr', maxlength: 300 }),
       el('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'data-remove': i, 'aria-label': 'מחיקה' }, ['✕'])
     ])));
   };

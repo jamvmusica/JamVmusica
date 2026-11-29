@@ -85,11 +85,15 @@ export function sanitizeConfig(raw, defaults) {
     },
     extraJams: (Array.isArray(raw?.extraJams) ? raw.extraJams : defaults.extraJams)
       .slice(0, MAX_EXTRA_JAMS)
-      .map((jam) => ({
-        title: str(jam?.title, 'ג׳אם חברים', 80),
-        isoDate: validIso(jam?.isoDate, ''),
-        venue: optionalStr(jam?.venue, 120)
-      })),
+      .map((jam) => {
+        const item = {
+          title: str(jam?.title, 'ג׳אם חברים', 80),
+          isoDate: validIso(jam?.isoDate, ''),
+          venue: optionalStr(jam?.venue, 120)
+        };
+        const videos = sanitizeHttpsUrl(jam?.videos);
+        return videos ? { ...item, videos } : item;
+      }),
     film: {
       src: sanitizeAssetPath(film.src ?? dfilm.src),
       framesPattern: sanitizeAssetPath(film.framesPattern ?? dfilm.framesPattern),

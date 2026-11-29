@@ -27,7 +27,14 @@ export const JAMUSICA_CONFIG = Object.freeze({
     subtitle: 'לוקיישן ותאריך חדשים מתבשלים באולפן.',
     badge: 'בקרוב'
   },
-  extraJams: [],
+  extraJams: [
+    {
+      title: 'ג׳אםהולדת לאורן',
+      isoDate: '2026-11-19',
+      venue: '',
+      videos: 'https://www.youtube.com/playlist?list=PLGsh4ytr2GF0'
+    }
+  ],
   /*
    * סרט גלילה (אופציונלי) — וידאו שמתקדם פריים-אחר-פריים עם הגלילה.
    * src: נתיב ל-MP4 (למשל 'assets/film/guitar-explode.mp4')
