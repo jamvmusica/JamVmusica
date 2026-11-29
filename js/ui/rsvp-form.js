@@ -147,6 +147,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
         eventKey: event.isoDate,
         event: `${event.title} (${formatDisplayDate(event.isoDate)})`,
         ...result.value,
+        song: result.value.note,
         amount: totalPrice(result.value.guests, event.price)
       });
       status.textContent = STATUS_TEXT[outcome](result.value.name);

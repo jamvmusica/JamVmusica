@@ -14,24 +14,57 @@
  *           The song title and a YouTube link are returned. Phones never leave the sheet.
  */
 const SHEET_NAME = 'RSVP';
-const HEADERS = ['timestamp', 'eventKey', 'event', 'name', 'role', 'guests', 'amount', 'phone', 'note', 'youtube'];
+const HEADERS = ['timestamp', 'eventKey', 'event', 'name', 'role', 'guests', 'amount', 'phone', 'שיר', 'יוטיוב'];
 const ROLES = ['guitar', 'bass', 'drums', 'keys', 'vocals', 'winds', 'party'];
 const MAX_ROWS_RETURNED = 500;
 const SHOW_FULL_NAMES = true;
+
+/** Header text → the name the script looks up. `note` is the old song column. */
+function normHeader_(cell) {
+  const name = String(cell || '').replace(/^'/, '').trim().toLowerCase();
+  if (name === 'note' || name === 'song' || name === 'שיר') return 'song';
+  if (name === 'youtube' || name === 'יוטיוב') return 'youtube';
+  return name;
+}
 
 function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
-  } else if (sheet.getLastColumn() < HEADERS.length) {
-    const header = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
-    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS.map(function (name, i) { return header[i] || name; })]);
+  } else {
+    const width = Math.max(HEADERS.length, sheet.getLastColumn());
+    const header = sheet.getRange(1, 1, 1, width).getValues()[0];
+    const next = header.slice();
+    while (next.length < HEADERS.length) next.push('');
+    HEADERS.forEach(function (name, i) {
+      const current = normHeader_(next[i]);
+      if (!current || (name === 'שיר' && current === 'song') || (name === 'יוטיוב' && current === 'youtube')) next[i] = name;
+    });
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([next.slice(0, HEADERS.length)]);
   }
-  // Keep eventKey and phone as plain text (otherwise Sheets turns them into a Date / drops the leading 0).
+  // Keep eventKey, phone, the song and the link as plain text.
   sheet.getRange('B:B').setNumberFormat('@');
   sheet.getRange('H:H').setNumberFormat('@');
+  sheet.getRange('I:J').setNumberFormat('@');
   return sheet;
+}
+
+/** Column indexes after the header row exists. */
+function columns_(sheet) {
+  const header = sheet.getRange(1, 1, 1, Math.max(HEADERS.length, sheet.getLastColumn())).getValues()[0];
+  const index = {};
+  header.forEach(function (cell, i) {
+    const key = normHeader_(cell);
+    if (key && index[key] == null) index[key] = i;
+  });
+  return {
+    eventKey: index.eventkey != null ? index.eventkey : 1,
+    name: index.name != null ? index.name : 3,
+    role: index.role != null ? index.role : 4,
+    song: index.song != null ? index.song : 8,
+    youtube: index.youtube != null ? index.youtube : 9
+  };
 }
 
 /** Only a real YouTube link is stored or shown. Anything else becomes empty. */
@@ -86,13 +119,14 @@ function doPost(e) {
       guests,
       Math.max(0, Math.round(Number(data.amount)) || 0),
       clean_(data.phone, 16),
-      clean_(data.note, 120),
+      clean_(data.song || data.note, 120),
       youtube_(data.youtube)
     ];
     const sheet = getSheet_();
+    const col = columns_(sheet);
     // Upsert: the same name re-submitting for the same event updates its row instead of duplicating.
     const values = sheet.getDataRange().getValues();
-    const existing = values.findIndex((r, i) => i > 0 && keyOf_(r[1]) === eventKey && normName_(r[3]) === normName_(name));
+    const existing = values.findIndex((r, i) => i > 0 && keyOf_(r[col.eventKey]) === eventKey && normName_(r[col.name]) === normName_(name));
     if (existing > 0) {
       sheet.getRange(existing + 1, 1, 1, row.length).setValues([row]);
     } else {
@@ -109,17 +143,20 @@ function doPost(e) {
 
 function doGet(e) {
   const eventKey = String((e && e.parameter && e.parameter.event) || '').slice(0, 10);
-  const values = getSheet_().getDataRange().getValues().slice(1);
+  const sheet = getSheet_();
+  const col = columns_(sheet);
+  const values = sheet.getDataRange().getValues().slice(1);
   const rows = values
-    .filter(function (r) { return !eventKey || keyOf_(r[1]) === eventKey; })
+    .filter(function (r) { return !eventKey || keyOf_(r[col.eventKey]) === eventKey; })
     .slice(-MAX_ROWS_RETURNED)
     .map(function (r) {
+      const name = String(r[col.name] || '').replace(/^'/, '').trim();
       return {
-        name: SHOW_FULL_NAMES ? String(r[3]).replace(/^'/, '').trim() : String(r[3]).replace(/^'/, '').split(' ')[0],
-        role: ROLES.indexOf(r[4]) >= 0 ? r[4] : 'party',
+        name: SHOW_FULL_NAMES ? name : name.split(' ')[0],
+        role: ROLES.indexOf(r[col.role]) >= 0 ? r[col.role] : 'party',
         guests: 1,
-        song: String(r[8] || '').replace(/^'/, '').trim(),
-        youtube: youtube_(r[9])
+        song: String(r[col.song] || '').replace(/^'/, '').trim(),
+        youtube: youtube_(r[col.youtube])
       };
     });
   return json_({ ok: true, rows: rows });
