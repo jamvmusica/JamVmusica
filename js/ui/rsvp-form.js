@@ -107,7 +107,8 @@ export function initRsvpForm({ getConfig, onSubmitted }) {
     sync();
   };
 
-  chips.replaceChildren(...ROLES.map((role) => el('button', {
+  const playable = ROLES.filter((role) => role.instrument);
+  chips.replaceChildren(...playable.map((role) => el('button', {
     type: 'button', class: 'chip', 'aria-pressed': 'false', 'data-role': role.id
   }, [role.label])));
   chips.addEventListener('click', (e) => {
@@ -181,7 +182,8 @@ export function initRsvpForm({ getConfig, onSubmitted }) {
   document.getElementById('passIcs')?.addEventListener('click', () => downloadIcs(getConfig().featuredEvent));
   document.getElementById('passShare')?.addEventListener('click', () => {
     const cfg = getConfig();
-    const result = validateRsvp({ name: nameInput.value || 'חבר/ה', roles: state.roles.length ? state.roles : ['party'], guests: state.guests });
+    const result = validateRsvp({ name: nameInput.value || 'חבר/ה', roles: state.roles, guests: state.guests });
+    if (!result.ok) { toast('קודם בוחרים במה לנגן או לשיר'); return; }
     const text = buildShareText({
       rsvp: result.value,
       event: cfg.featuredEvent,
@@ -197,7 +199,7 @@ export function initRsvpForm({ getConfig, onSubmitted }) {
     nameInput.value = own.name;
     phoneInput.value = own.phone ?? '';
     noteInput.value = own.note ?? '';
-    state = { roles: rolesOf(own), guests: clampGuests(own.guests) }; // also reads RSVPs saved with a single role
+    state = { roles: rolesOf(own).filter((id) => playable.some((role) => role.id === id)), guests: clampGuests(own.guests) };
     status.textContent = 'כבר אישרת הגעה מהמכשיר הזה. אפשר לעדכן ולשלוח שוב.';
     document.getElementById('passActions')?.classList.add('is-ready');
   }

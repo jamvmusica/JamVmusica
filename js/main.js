@@ -13,7 +13,7 @@ import { initAdmin } from './ui/admin.js';
 import { renderCredits } from './ui/credits.js';
 import { bindSceneMixer, startLevelMeter, toggleSoundtrack, celebrateRole } from './ui/soundtrack.js';
 import { initSmoothScroll, bindAnchors, scrollToTarget } from './motion/smooth.js';
-import { initHeroDrift, initManifesto, initStudioStack, initReveals } from './motion/scenes.js';
+import { initHeroDrift, initStudioStack, initReveals } from './motion/scenes.js';
 import { initScrollFilm } from './motion/scroll-film.js';
 
 let config = loadConfig(JAMUSICA_CONFIG);
@@ -39,7 +39,6 @@ function initMotion() {
 
   initHeroDrift(libs, { section: $('#hero'), photo: $('.hero__photo img'), date: $('#heroDate'), event: $('#event') });
   initScrollFilm(libs, { section: $('#film'), canvas: $('#filmCanvas'), film: config.film });
-  initManifesto(libs, { section: $('#manifesto'), text: $('#manifestoText') });
   initStudioStack(libs, { section: $('#studio'), scene: $('.stack__scene'), layers: $$('.layer'), features: $$('.feature'), price: $('.studio__price') });
   initReveals(libs, { finaleChars: splitChars($('#finaleBig')), finaleImg: $('.finale__media img'), finale: $('#finale') });
   bindSceneMixer(ScrollTrigger);

@@ -2,8 +2,6 @@ import {
   formatDisplayDate, formatShortDate, hebrewWeekday, eventStart, isEventPast, countdownParts, countdownLabel, buildIcs
 } from '../core/dates.js';
 import { el, setText, downloadBlob } from './dom.js';
-import { birthdaySong } from '../audio/instruments.js';
-import { burst, rain } from '../fx/confetti.js';
 import { toast } from './toast.js';
 
 let ticker = 0;
@@ -88,18 +86,17 @@ export function renderEventPanel(config) {
   setText('eventTag', event.tag);
   setText('eventTitle', event.title);
   setText('eventDesc', event.description);
+  document.getElementById('eventDesc')?.toggleAttribute('hidden', !event.description);
   document.getElementById('eventWhen')?.replaceChildren(weekday, sep(), num(dateLabel), sep(), num(event.time));
   setText('eventWhere', event.venue);
   setText('eventPrice', event.price > 0 ? `${formatPrice(event.price)} למשתתף` : 'חינם');
   setText('eventBackSummary', event.backSummary);
   setText('studioPriceValue', event.price > 0 ? `₪${event.price}` : 'חינם');
-  setText('cakeTitle', event.celebrant ? `יום הולדת שמח, ${event.celebrant}` : '');
 
   const waze = document.getElementById('wazeBtn');
   if (waze) waze.setAttribute('href', `https://waze.com/ul?q=${encodeURIComponent(event.venue)}&navigate=yes`);
 
   document.getElementById('eventTag')?.toggleAttribute('hidden', !event.tag);
-  document.getElementById('cakeBtn')?.toggleAttribute('hidden', !event.celebrant);
   document.getElementById('eventPast')?.toggleAttribute('hidden', !past);
   document.getElementById('countdown')?.toggleAttribute('hidden', past);
   document.getElementById('eventActions')?.classList.toggle('is-past', past);
@@ -119,19 +116,4 @@ export function renderEventPanel(config) {
  */
 export function bindEventPanel(getConfig) {
   document.getElementById('icsBtn')?.addEventListener('click', () => downloadIcs(getConfig().featuredEvent));
-  const cake = document.getElementById('cakeBtn');
-  if (!cake) return;
-  let cooldown = false;
-  cake.addEventListener('click', () => {
-    if (cooldown) return;
-    cooldown = true;
-    setTimeout(() => { cooldown = false; }, 4500);
-    const r = cake.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height * 0.4, { count: 110, power: 10 });
-    rain(100);
-    birthdaySong();
-    cake.classList.add('is-lit');
-    setTimeout(() => cake.classList.remove('is-lit'), 4500);
-    toast(`מזל טוב ל${getConfig().featuredEvent.celebrant}!`);
-  });
 }

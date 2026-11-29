@@ -19,12 +19,11 @@ import { el, prefersReducedMotion } from './dom.js';
  * and when the soundtrack is playing, each friend's instrument joins the groove with them.
  */
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const ORDER = ['drums', 'bass', 'keys', 'guitar', 'vocals', 'winds', 'party'];
+const ORDER = ['drums', 'bass', 'keys', 'guitar', 'vocals', 'winds'];
 const STEM = { drums: 'drums', bass: 'bass', keys: 'keys', guitar: 'guitar', vocals: 'vox', winds: 'lead', party: 'perc' };
 const LEVEL = { drums: 1, bass: 1, keys: 0.8, guitar: 0.7, vox: 0.6, lead: 0.7, perc: 0.8 };
 const BEAT_MS = 60000 / BPM;
 const MAX_NAMES = 8;
-const INSTRUMENT_COUNT = ROLES.filter((role) => role.instrument).length;
 
 /** A quiet invitation on each empty position. */
 const INVITE = Object.freeze({
@@ -34,7 +33,6 @@ const INVITE = Object.freeze({
   guitar: 'יש מקום לכמה גיטריסטים',
   vocals: 'יש מקום לכמה זמרים',
   winds: 'יש מקום לכמה כלי נשיפה',
-  party: 'בלי כלי? יש מקום לכולם מול הבמה.',
 });
 
 const num = (value) => el('span', { class: 'num', text: String(value) });
@@ -70,19 +68,11 @@ function buildSpot(role) {
   return { node, button, names, count };
 }
 
-/** "3 אישורי הגעה (5 עם האורחים) · 4 מתוך 6 עמדות מאוישות" — numbers isolated so they read correctly in RTL. */
+/** "3 אישורי הגעה (5 עם האורחים)" — a person is not a single seat; several can share one instrument. */
 function leadParts(summary) {
   const people = summary.people === 1 ? ['אישור הגעה אחד'] : [num(summary.people), ' אישורי הגעה'];
   const guests = summary.total > summary.people ? [' (', num(summary.total), ' עם האורחים)'] : [];
-  const covered = summary.coveredRoles;
-  const spots = covered === 0
-    ? ['עוד אין כלים על הבמה']
-    : covered >= INSTRUMENT_COUNT
-      ? ['כל העמדות מאוישות']
-      : covered === 1
-        ? ['עמדה אחת מתוך ', num(INSTRUMENT_COUNT), ' מאוישת']
-        : [num(covered), ' מתוך ', num(INSTRUMENT_COUNT), ' עמדות מאוישות'];
-  return [...people, ...guests, ' · ', ...spots];
+  return [...people, ...guests];
 }
 
 /**
@@ -103,9 +93,8 @@ export function initStage({ getConfig }) {
   const pickRoles = document.getElementById('stagePickRoles');
   const pickCta = document.getElementById('stagePickCta');
 
-  const spots = Object.fromEntries(ROLES.map((role) => [role.id, buildSpot(role)]));
-  document.getElementById('stageSpots').replaceChildren(...ORDER.filter((id) => findRole(id)?.instrument).map((id) => spots[id].node));
-  document.getElementById('stageCrowd').replaceChildren(...ORDER.filter((id) => !findRole(id)?.instrument).map((id) => spots[id].node));
+  const spots = Object.fromEntries(ORDER.map((id) => [id, buildSpot(findRole(id))]));
+  document.getElementById('stageSpots').replaceChildren(...ORDER.map((id) => spots[id].node));
 
   let summary = localLineup(getConfig());
   let state = 'ready'; // 'loading' | 'ready' | 'error'

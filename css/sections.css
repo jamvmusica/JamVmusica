@@ -31,44 +31,8 @@
 .event__actions .btn--primary { grid-column: 1 / -1; }
 .event__actions.is-past .btn--primary { display: none; }
 
-/* the birthday moment: a cake lit only by its candles, fading into the room */
-.cake {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  width: min(100%, 440px);
-  margin-inline: auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  text-align: center;
-  isolation: isolate;
-  transition: transform 0.6s var(--ease);
-}
-.cake:active { transform: scale(0.985); }
-.cake__photo {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  background: none;
-  -webkit-mask-image: radial-gradient(64% 58% at 50% 56%, #000 44%, transparent 100%);
-  mask-image: radial-gradient(64% 58% at 50% 56%, #000 44%, transparent 100%);
-}
-.cake__photo img { object-position: 50% 80%; filter: grayscale(1) contrast(1.08) brightness(1.4); }
-.cake__glow { position: absolute; inset: 0; z-index: 1; background: radial-gradient(36% 26% at 50% 32%, rgba(var(--amber-rgb), 0.55), transparent 72%); opacity: 0; mix-blend-mode: screen; pointer-events: none; transition: opacity 0.8s var(--ease-soft); }
-.cake:hover .cake__glow, .cake:focus-visible .cake__glow { opacity: 0.5; }
-.cake.is-lit .cake__glow { opacity: 1; animation: flicker 0.9s var(--ease-soft) infinite alternate; }
-@keyframes flicker { from { opacity: 1; } to { opacity: 0.6; } }
-.cake__caption { display: grid; gap: 0.2rem; margin-top: -2.6rem; position: relative; z-index: 2; }
-.cake__title { font-family: var(--serif); font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 600; line-height: 1.2; }
-.cake__hint { color: var(--fg-2); font-size: 0.95rem; }
-.cake:hover .cake__hint, .cake:focus-visible .cake__hint { color: var(--amber); }
-
 @media (min-width: 640px) {
   .event__actions { display: flex; flex-wrap: wrap; max-width: none; }
-}
-@media (min-width: 960px) {
-  .event__layout { grid-template-columns: 1.2fr 0.8fr; }
 }
 
 /* ---------- STUDIO STACK ---------- */
