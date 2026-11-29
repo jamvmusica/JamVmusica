@@ -7,7 +7,7 @@
  */
 export const JAMUSICA_CONFIG = Object.freeze({
   adminPin: '2026',
-  googleSheetsWebhookUrl: 'https://script.google.com/macros/s/AKfycbwN6Cj1VU5weN3JiqfM7idjkaE7wrBDFNgnyT-AcXNItx3shkPwnVSxWyzDfsTxlbQRnQ/exec',
+  googleSheetsWebhookUrl: 'https://script.google.com/macros/s/AKfycbygnf8lnTjCktW18x_E0vDzVLT6yj_nh_mnll8qQe34I75BcIUoBB0S4_rFfKOlOK0jLw/exec',
   featuredEvent: {
     tag: '',
     title: 'ג׳אםהולדת לאיילה',
