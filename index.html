@@ -67,10 +67,10 @@
       </button>
       <nav class="nav__links" aria-label="ניווט ראשי">
         <a href="#hero">האירוע</a>
+        <a href="#instruments">הכלים</a>
         <a href="#snare">התוף</a>
         <a href="#guitar">הגיטרה</a>
         <a href="#studio">האולפן</a>
-        <a href="#instruments">הכלים</a>
         <a href="#lineup">הלהקה</a>
         <a href="#songs">השירים</a>
         <a href="#jams">ג׳אמים</a>
@@ -138,6 +138,23 @@
           </div>
         </div>
       </section>
+
+    <!-- ============ 2a. CHOOSE AN INSTRUMENT — a real section, not a scroll tunnel ============ -->
+    <section class="rail" id="instruments" aria-labelledby="railTitle">
+      <div class="rail__pin">
+        <header class="rail__head container">
+          <div>
+            <p class="eyebrow">בחרו כלי</p>
+            <h2 class="h2" id="railTitle">על מה אתם עולים?</h2>
+          </div>
+          <p class="muted rail__hint">בחרו כלי — ונשמור לכם מקום בלהקה. בכל כלי יש מקום לכמה נגנים. מחליקים את הכרטיסים הצידה.</p>
+        </header>
+        <div class="rail__viewport">
+          <ul class="rail__track" id="railTrack"></ul>
+        </div>
+        <div class="rail__progress container" aria-hidden="true"><span id="railProgress"></span></div>
+      </div>
+    </section>
 
     <!-- ============ 2b. THE BAND — photos shatter and rebuild ============ -->
     <section class="hero" id="band" aria-label="הכלים של הערב">
@@ -243,23 +260,6 @@
       </div>
     </section>
 
-    <!-- ============ 5. INSTRUMENT RAIL ============ -->
-    <section class="rail" id="instruments" aria-labelledby="railTitle">
-      <div class="rail__pin">
-        <header class="rail__head container">
-          <div>
-            <p class="eyebrow">בחרו כלי</p>
-            <h2 class="h2" id="railTitle">על מה אתם עולים?</h2>
-          </div>
-          <p class="muted rail__hint">בחרו כלי — ונשמור לכם מקום בלהקה. בכל כלי יש מקום לכמה נגנים.</p>
-        </header>
-        <div class="rail__viewport">
-          <ul class="rail__track" id="railTrack"></ul>
-        </div>
-        <div class="rail__progress container" aria-hidden="true"><span id="railProgress"></span></div>
-      </div>
-    </section>
-
     <!-- ============ 6. LINEUP ============ -->
     <section class="lineup container" id="lineup" aria-labelledby="lineupTitle">
       <header class="lineup__head" data-reveal>
@@ -283,14 +283,16 @@
           <div>
             <p class="eyebrow">הסט של הערב</p>
             <h2 class="h2" id="songsTitle">השירים שרוצים לנגן.</h2>
+            <p class="muted setlist__hint" id="songHint" hidden>רפרפו בחפיסה. השירים הבאים כבר מציצים מהצד.</p>
           </div>
           <div class="setlist__arrows">
+            <p class="setlist__count" id="songCount" dir="ltr" hidden>1 / 1</p>
             <button class="reel-btn" id="songPrev" type="button" aria-label="שירים קודמים" disabled></button>
             <button class="reel-btn" id="songNext" type="button" aria-label="שירים הבאים" disabled></button>
           </div>
         </header>
       </div>
-      <div class="reel" id="songReel" tabindex="0" data-lenis-prevent>
+      <div class="reel" id="songReel" tabindex="0" aria-roledescription="חפיסת שירים">
         <ol class="reel__track" id="songRoll"></ol>
       </div>
     </section>

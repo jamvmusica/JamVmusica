@@ -2,7 +2,7 @@
    Exploded-view scenes (snare, guitar) — real photographed parts in 3D space
    ========================================================================== */
 .xp { position: relative; }
-.motion .xp { height: 560svh; }
+.motion .xp { height: 300svh; }
 .xp__pin {
   position: sticky;
   top: 0;

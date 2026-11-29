@@ -131,7 +131,7 @@ export function initHeroShatter({ gsap }, { section, stage, title, captions, cue
       trigger: section,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 1,
+      scrub: true,
       invalidateOnRefresh: true
     },
     onUpdate: () => {

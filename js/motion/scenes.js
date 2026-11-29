@@ -1,6 +1,6 @@
 import { splitWords } from '../ui/dom.js';
 
-const pinned = (trigger, scrub = 0.8) => ({ trigger, start: 'top top', end: 'bottom bottom', scrub, invalidateOnRefresh: true });
+const pinned = (trigger) => ({ trigger, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true });
 
 /**
  * Manifesto: words light up one by one as you scroll, over a slowly settling crowd photo.
@@ -9,7 +9,7 @@ const pinned = (trigger, scrub = 0.8) => ({ trigger, start: 'top top', end: 'bot
  */
 export function initManifesto({ gsap }, { section, text, bg }) {
   const words = splitWords(text);
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pinned(section, 0.6) });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pinned(section) });
   tl.fromTo(bg, { scale: 1.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.5, duration: 1 }, 0)
     .fromTo(words, { opacity: 0.12, y: 14 }, { opacity: 1, y: 0, duration: 0.12, stagger: 0.7 / words.length }, 0.1)
     .fromTo(text, { scale: 1 }, { scale: 0.92, autoAlpha: 0, duration: 0.15, immediateRender: false }, 0.88);
@@ -49,7 +49,7 @@ export function initDatePortal({ gsap }, { section, mask, getFocus, stage, party
   const still = { immediateRender: false };
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { ...pinned(section, 0.45), onRefresh: placeBloom },
+    scrollTrigger: { ...pinned(section), onRefresh: placeBloom },
     onUpdate() {
       party.style.pointerEvents = this.progress() > 0.82 ? 'auto' : 'none';
     }
@@ -79,7 +79,7 @@ export function initEventZoom({ gsap }, { section, mask, getFocus, img, eyebrow 
     const y = focus.offsetTop + focus.offsetHeight * 0.74;
     return `${x}px ${y}px`;
   };
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pinned(section, 0.6) });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pinned(section) });
   tl.fromTo(eyebrow, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -30, duration: 0.15, immediateRender: false }, 0.05)
     .fromTo(mask, { scale: 1, transformOrigin: origin }, { scale: 60, transformOrigin: origin, duration: 0.75, ease: 'power3.in', immediateRender: false }, 0.1)
     .fromTo(mask, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.1, immediateRender: false }, 0.78)
@@ -97,7 +97,7 @@ export function initStudioStack({ gsap }, { section, scene, layers, features, pr
   const tilted = () => (window.innerWidth < 700 ? 0.64 : 0.78);
   const count = layers.length;
   const restZ = (i) => (count - 1 - i) * gap();
-  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: pinned(section, 0.8) });
+  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: pinned(section) });
   const fixed = { immediateRender: false };
 
   tl.fromTo(scene, { rotationX: 0, rotationZ: 0, scale: 0.92 }, { rotationX: 56, rotationZ: 32, scale: tilted, duration: 1, ...fixed }, 0)
@@ -131,46 +131,21 @@ export function initStudioStack({ gsap }, { section, scene, layers, features, pr
  * @param {{ gsap: any }} libs
  * @param {{ section: HTMLElement, viewport: HTMLElement, track: HTMLElement, progress: HTMLElement | null }} parts
  */
-export function initInstrumentRail({ gsap }, { section, viewport, track, progress }) {
-  const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-  const cards = Array.from(track.children);
-  const imgs = cards.map((card) => card.querySelector('img'));
-  const depth = () => {
-    const vw = window.innerWidth;
-    cards.forEach((card, i) => {
-      const r = card.getBoundingClientRect();
-      const p = Math.max(-1.2, Math.min(1.2, (r.left + r.width / 2 - vw / 2) / vw));
-      gsap.set(imgs[i], { xPercent: p * -14 });
-      gsap.set(card, { scale: 1 - Math.abs(p) * 0.06, rotationY: p * -6 });
-    });
+export function initInstrumentRail(_libs, { viewport, progress }) {
+  if (!viewport) return;
+  const span = () => Math.max(1, viewport.scrollWidth - viewport.clientWidth);
+  const paint = () => {
+    if (progress) progress.style.transform = `scaleX(${Math.min(1, Math.abs(viewport.scrollLeft) / span())})`;
   };
-  const tween = gsap.fromTo(track, { x: 0 }, {
-    x: distance,
-    ease: 'none',
-    immediateRender: false,
-    scrollTrigger: {
-      ...pinned(section, 0.7),
-      onUpdate: (self) => {
-        if (progress) progress.style.transform = `scaleX(${self.progress})`;
-        depth();
-      },
-      onRefresh: depth
-    }
-  });
-  depth();
-
-  // Keyboard: tabbing to an off-screen card must move the *page* (the scrub), not the clipped container.
-  track.addEventListener('focusin', (e) => {
-    const card = e.target instanceof Element ? e.target.closest('.icard') : null;
-    const st = tween.scrollTrigger;
-    if (!card || !st) return;
-    viewport.scrollLeft = 0;
-    section.firstElementChild.scrollLeft = 0;
-    const fromRight = track.offsetWidth - (card.offsetLeft + card.offsetWidth);
-    const x = Math.min(distance(), Math.max(0, fromRight - (viewport.clientWidth - card.offsetWidth) / 2));
-    const ratio = distance() ? x / distance() : 0;
-    window.scrollTo(0, st.start + (st.end - st.start) * ratio);
-  });
+  viewport.addEventListener('scroll', paint, { passive: true });
+  // Sideways wheel moves the cards. Vertical wheel stays with the page.
+  viewport.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) || !e.deltaX) return;
+    e.preventDefault();
+    e.stopPropagation();
+    viewport.scrollLeft += e.deltaX;
+  }, { passive: false });
+  paint();
 }
 
 /**

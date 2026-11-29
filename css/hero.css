@@ -6,7 +6,7 @@
 
 /* ---------- HERO ---------- */
 .hero { --glow: rgba(255, 77, 109, 0.55); position: relative; }
-.motion .hero { height: 620svh; }
+.motion .hero { height: 340svh; }
 .hero__pin {
   position: sticky;
   top: 0;
@@ -116,7 +116,7 @@ html:not(.motion) .cap--side { display: none; }
 
 /* ---------- MANIFESTO ---------- */
 .manifesto { position: relative; }
-.motion .manifesto { height: 260svh; }
+.motion .manifesto { height: 180svh; }
 .manifesto__pin { position: sticky; top: 0; display: grid; place-items: center; height: var(--vh); overflow: hidden; padding: var(--gutter); isolation: isolate; }
 .manifesto__bg { position: absolute; inset: 0; z-index: -1; opacity: 0.45; }
 .manifesto__bg img { width: 100%; height: 100%; object-fit: cover; }
@@ -142,7 +142,7 @@ html:not(.motion) .cap--side { display: none; }
 
 /* ---------- DATE PORTAL: 06.12 is a window, and the party is inside it ---------- */
 .portal { position: relative; background: #000; }
-.motion .portal { height: 540svh; }
+.motion .portal { height: 360svh; }
 .portal__pin {
   position: sticky;
   top: 0;

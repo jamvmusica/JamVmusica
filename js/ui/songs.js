@@ -31,136 +31,128 @@ const card = (song, index) => el('li', { class: 'card', dataset: { tone: String(
 
 let bound = false;
 
-/** Drag, wheel and arrows. The page keeps vertical scroll; the row takes the sideways motion. */
+/** A fanned deck. Drag, sideways wheel and arrows riffle one card at a time. Vertical scroll stays with the page. */
 function bindReel(reel) {
   if (bound || !reel) return;
   bound = true;
+  const roll = reel.querySelector('.reel__track');
   const prev = document.getElementById('songPrev');
   const next = document.getElementById('songNext');
-  let startX = 0;
-  let startScroll = 0;
-  let dragging = false;
-  let moved = false;
+  const countEl = document.getElementById('songCount');
+  const hint = document.getElementById('songHint');
+  let index = 0;
+  let drag = null;
   let suppressClick = false;
 
-  const max = () => Math.max(0, reel.scrollWidth - reel.clientWidth);
-  const pad = () => parseFloat(getComputedStyle(reel).paddingInlineStart) || 0;
-  const edges = () => {
-    const limit = max();
-    const first = reel.querySelector('.card');
-    const last = reel.querySelector('.card:last-child');
-    if (!first || !last || limit < 2) return { start: true, end: true };
-    const box = reel.getBoundingClientRect();
-    const inset = pad();
-    const firstRight = first.getBoundingClientRect().right;
-    const lastLeft = last.getBoundingClientRect().left;
-    return {
-      start: Math.abs(firstRight - (box.right - inset)) < 48,
-      end: lastLeft >= box.left + inset - 48
-    };
-  };
-  // scrollLeft += sign * (card.right - startLine) lands that card on the start edge.
-  let sign = 1;
-  const line = () => reel.getBoundingClientRect().right - pad();
-  const bring = (node, behavior) => {
-    if (!node) return;
-    const delta = node.getBoundingClientRect().right - line();
-    if (Math.abs(delta) < 2) return;
-    if (behavior === 'smooth') {
-      reel.scrollTo({ left: reel.scrollLeft + sign * delta, behavior: 'smooth' });
-      return;
-    }
-    const before = reel.scrollLeft;
-    const rightBefore = node.getBoundingClientRect().right;
-    reel.scrollLeft = before + delta;
-    const moved = node.getBoundingClientRect().right - rightBefore;
-    if (Math.abs(moved) > 4 && Math.sign(moved) !== Math.sign(-delta)) {
-      sign = -1;
-      reel.scrollLeft = before - delta;
-    } else {
-      sign = 1;
-    }
-  };
-  const alignStart = () => bring(reel.querySelector('.card'), 'auto');
-  const indexNear = () => {
-    const cards = [...reel.querySelectorAll('.card')];
-    const mark = line();
-    let best = 0;
-    let dist = Infinity;
-    cards.forEach((node, i) => {
-      const gap = Math.abs(node.getBoundingClientRect().right - mark);
-      if (gap < dist) { dist = gap; best = i; }
-    });
-    return { cards, best };
-  };
-  const paint = () => {
-    const { start, end } = edges();
-    if (prev) prev.disabled = start;
-    if (next) next.disabled = end;
-  };
-  const by = (dir) => {
-    const { cards, best } = indexNear();
-    bring(cards[Math.max(0, Math.min(cards.length - 1, best + dir))], 'smooth');
+  const cards = () => [...roll.querySelectorAll('.card')];
+  const last = () => Math.max(0, cards().length - 1);
+  const clamp = (n) => Math.max(0, Math.min(last(), n));
+  const realDeck = () => {
+    const list = cards();
+    return list.length > 1 && !list[0].classList.contains('card--empty');
   };
 
-  prev?.addEventListener('click', () => by(-1));
-  next?.addEventListener('click', () => by(1));
-  reel.addEventListener('scroll', paint, { passive: true });
+  const layout = (snap) => {
+    reel.classList.toggle('is-snap', snap);
+    const list = cards();
+    const spread = window.innerWidth < 700 ? 46 : 74;
+    list.forEach((card, i) => {
+      const d = i - index;
+      const passed = d < 0;
+      const x = passed ? d * 170 : -d * spread;
+      const y = passed ? -d * 6 : d * 14;
+      const rot = passed ? d * 11 : -d * 7.4;
+      const scale = 1 - Math.min(Math.abs(d), 3) * 0.04;
+      const hidden = d > 4.15 || d < -1.2;
+      card.style.zIndex = String(100 - Math.round(Math.abs(d) * 20));
+      card.style.opacity = hidden ? '0' : String(1 - Math.max(0, d - 3) * 0.35);
+      card.style.pointerEvents = hidden ? 'none' : 'auto';
+      card.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`;
+    });
+    const many = realDeck();
+    if (countEl) {
+      countEl.hidden = !many;
+      if (many) countEl.textContent = `${Math.round(index) + 1} / ${list.length}`;
+    }
+    if (hint) hint.hidden = !many;
+    if (prev) prev.disabled = !many || index <= 0.05;
+    if (next) next.disabled = !many || index >= last() - 0.05;
+  };
+  const go = (dir) => {
+    index = clamp(Math.round(index) + dir);
+    layout(true);
+  };
+
+  prev?.addEventListener('click', () => go(-1));
+  next?.addEventListener('click', () => go(1));
   reel.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); by(-1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); by(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(-1); }
   });
 
   reel.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    dragging = true;
-    moved = false;
-    startX = e.clientX;
-    startScroll = reel.scrollLeft;
-    reel.classList.add('is-drag');
-    reel.setPointerCapture(e.pointerId);
+    if (e.button !== 0 || !realDeck()) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, index, moved: false, axis: '' };
   });
   reel.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 5) moved = true;
-    reel.scrollLeft = startScroll - dx;
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    if (!drag.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (drag.axis === 'y') { drag = null; return; }
+      reel.setPointerCapture(e.pointerId);
+      reel.classList.add('is-drag');
+    }
+    drag.moved = true;
+    index = clamp(drag.index - dx / 140);
+    layout(false);
   });
-  const endDrag = () => {
-    if (!dragging) return;
-    dragging = false;
+  const endDrag = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    if (drag.moved) suppressClick = true;
+    drag = null;
     reel.classList.remove('is-drag');
-    if (moved) suppressClick = true;
-    paint();
+    index = clamp(Math.round(index));
+    layout(true);
   };
   reel.addEventListener('pointerup', endDrag);
   reel.addEventListener('pointercancel', endDrag);
-  reel.addEventListener('click', (e) => {
-    if (!suppressClick) return;
-    e.preventDefault();
-    e.stopPropagation();
-    suppressClick = false;
+  roll.addEventListener('click', (e) => {
+    const card = e.target instanceof Element ? e.target.closest('.card') : null;
+    if (!card) return;
+    const at = cards().indexOf(card);
+    if (suppressClick || at > index + 0.4) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!suppressClick && at > index + 0.4) {
+        index = at;
+        layout(true);
+      }
+      suppressClick = false;
+    }
   }, true);
 
   reel.addEventListener('wheel', (e) => {
-    const limit = max();
-    if (limit < 2) return;
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (!delta) return;
-    const { start, end } = edges();
-    const forward = delta > 0;
-    if ((forward && end) || (!forward && start)) return;
+    if (!realDeck() || Math.abs(e.deltaY) >= Math.abs(e.deltaX) || !e.deltaX) return;
     e.preventDefault();
     e.stopPropagation();
-    reel.style.scrollSnapType = 'none';
-    reel.scrollLeft -= delta * sign;
+    index = clamp(index + e.deltaX / 220);
+    layout(false);
     clearTimeout(reel._snap);
-    reel._snap = setTimeout(() => { reel.style.scrollSnapType = ''; }, 120);
+    reel._snap = setTimeout(() => {
+      index = clamp(Math.round(index));
+      layout(true);
+    }, 160);
   }, { passive: false });
 
-  alignStart();
-  paint();
-  reel._paint = () => { alignStart(); paint(); };
+  window.addEventListener('resize', () => layout(false), { passive: true });
+  layout(false);
+  reel._paint = () => {
+    index = 0;
+    layout(false);
+  };
 }
 
 /**

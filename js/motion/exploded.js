@@ -135,7 +135,7 @@ export function driveScene({ gsap }, { section, render, onEnter, onLeave }) {
       trigger: section,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: 0.9,
+      scrub: true,
       onEnter: () => onEnter?.(),
       onEnterBack: () => onEnter?.(),
       onLeave: () => onLeave?.(),
