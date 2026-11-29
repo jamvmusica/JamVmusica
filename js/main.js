@@ -1,5 +1,5 @@
 import { JAMUSICA_CONFIG } from './config.js';
-import { loadConfig, hasLocalConfig, loadOwnRsvp } from './core/storage.js';
+import { loadConfig, hasLocalConfig, forgetDeviceRsvps } from './core/storage.js';
 import { toast } from './ui/toast.js';
 import { setSound } from './audio/engine.js';
 import { accent, isGrooveRunning } from './audio/groove.js';
@@ -76,6 +76,7 @@ function initMotion() {
 }
 
 async function boot() {
+  forgetDeviceRsvps();
   const root = document.documentElement;
   root.classList.toggle('motion', canAnimate);
   initConfetti($('#fxCanvas'));
@@ -162,7 +163,7 @@ async function boot() {
     await runEntrance({
       root: $('#entrance'),
       summary: getLineupSummary(config),
-      own: loadOwnRsvp(config.featuredEvent.isoDate),
+      own: null,
       config,
       gsap: animated ? libs.gsap : null,
     });

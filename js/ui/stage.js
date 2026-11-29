@@ -1,6 +1,5 @@
 import { ROLES, findRole, roleLabels, rolesOf } from '../core/roles.js';
-import { isSamePerson, summarizeLineup, mergePeople } from '../core/lineup.js';
-import { loadOwnRsvp, loadRoster } from '../core/storage.js';
+import { isSamePerson, summarizeLineup } from '../core/lineup.js';
 import { eventIsPast } from './event-panel.js';
 import { loadLineup, localLineup } from './lineup.js';
 import { TOGGLE_ROLE_EVENT, ROLES_CHANGED_EVENT } from './role-events.js';
@@ -95,7 +94,7 @@ export function initStage({ getConfig }) {
   let lights = 'off'; // 'off' (not animated) | 'armed' | 'running' | 'up'
   let flarePending = false;
 
-  const own = () => loadOwnRsvp(getConfig().featuredEvent.isoDate);
+  const own = () => null;
   const past = () => eventIsPast(getConfig().featuredEvent);
 
   function renderHint() {
@@ -226,7 +225,6 @@ export function initStage({ getConfig }) {
   });
   async function refresh() {
     const config = getConfig();
-    const eventKey = config.featuredEvent.isoDate;
     if (config.googleSheetsWebhookUrl) {
       state = 'loading';
       if (summary.people === 0) summary = localLineup(config);
@@ -234,9 +232,7 @@ export function initStage({ getConfig }) {
     }
     const result = await loadLineup(config);
     if (!result) return; // a newer refresh is on its way
-    const locals = mergePeople(loadRoster(eventKey), [loadOwnRsvp(eventKey)].filter(Boolean));
-    // a failed reload must not throw away people we already had on stage
-    shownRows = result.ok ? result.rows : mergePeople(shownRows, locals);
+    shownRows = result.ok ? result.rows : shownRows;
     summary = summarizeLineup(shownRows);
     state = result.ok ? 'ready' : 'error';
     render();

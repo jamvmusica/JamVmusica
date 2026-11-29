@@ -1,6 +1,5 @@
 import { ROLES } from '../core/roles.js';
-import { summarizeLineup, mergePeople } from '../core/lineup.js';
-import { loadOwnRsvp, loadRoster } from '../core/storage.js';
+import { summarizeLineup } from '../core/lineup.js';
 import { el } from './dom.js';
 import { updateInstrumentCounts } from './instruments.js';
 import { renderSongs } from './songs.js';
@@ -61,14 +60,9 @@ function row(role, info, { celebrant, ownName }) {
 let requestSeq = 0;
 let lastSummary = null;
 
-function localsFor(eventKey) {
-  const own = loadOwnRsvp(eventKey);
-  return mergePeople(loadRoster(eventKey), own ? [own] : []);
-}
-
-/** Latest lineup (remote + everyone saved on this device). */
-export function getLineupSummary(config) {
-  return lastSummary ?? summarizeLineup(localsFor(config.featuredEvent.isoDate));
+/** Latest lineup from the sheet. Nothing saved on this phone is included. */
+export function getLineupSummary() {
+  return lastSummary ?? summarizeLineup([]);
 }
 
 function animateNumber(node, value, gsap) {
@@ -81,7 +75,7 @@ function animateNumber(node, value, gsap) {
 }
 
 /**
- * Fetch + render the band grid and stats. Always includes this device's own RSVP.
+ * Fetch + render the band grid and stats from the sheet only.
  * @param {any} config
  * @param {any} [gsap]
  */
@@ -91,15 +85,14 @@ export async function refreshLineup(config, gsap) {
   const seq = requestSeq;
   const remote = await fetchRemoteLineup(config.googleSheetsWebhookUrl, eventKey);
   if (seq !== requestSeq) return null; // a newer refresh started meanwhile — drop this stale result
-  const rows = mergePeople(remote, localsFor(eventKey));
+  const rows = remote;
   const summary = summarizeLineup(rows);
   lastSummary = summary;
   const playable = ROLES.filter((r) => r.instrument);
   const instruments = playable.length;
 
   const grid = document.getElementById('lineupGrid');
-  const own = loadOwnRsvp(eventKey);
-  const ctx = { celebrant: config.featuredEvent.celebrant, ownName: own?.name ? String(own.name).trim().toLowerCase() : '' };
+  const ctx = { celebrant: config.featuredEvent.celebrant, ownName: '' };
   grid?.replaceChildren(...playable.map((role) => row(role, summary.byRole[role.id], ctx)));
   animateNumber(document.getElementById('statPeople'), summary.total, gsap);
   animateNumber(document.getElementById('statRoles'), summary.coveredRoles, gsap);

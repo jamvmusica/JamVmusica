@@ -1,7 +1,6 @@
 import { ROLES, findRole } from '../core/roles.js';
 import { validateRsvp, rsvpSerial, totalPrice, buildShareText } from '../core/rsvp.js';
 import { formatDisplayDate } from '../core/dates.js';
-import { loadOwnRsvp, saveOwnRsvp } from '../core/storage.js';
 import { strum, crowdCheer, blip } from '../audio/instruments.js';
 import { burst } from '../fx/confetti.js';
 import { el } from './dom.js';
@@ -155,7 +154,6 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
         toast('השליחה נכשלה — נסו שוב בעוד רגע');
         return;
       }
-      saveOwnRsvp(event.isoDate, { ...result.value, savedAt: new Date().toISOString() });
       document.getElementById('passActions')?.classList.add('is-ready');
       onSubmitted(result.value);
       cooldown = SUBMIT_COOLDOWN_MS;
@@ -187,17 +185,6 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
     });
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   });
-
-  const own = loadOwnRsvp(getConfig().featuredEvent.isoDate);
-  if (own?.name) {
-    nameInput.value = own.name;
-    phoneInput.value = own.phone ?? '';
-    noteInput.value = own.note ?? own.song ?? '';
-    if (youtubeInput) youtubeInput.value = own.youtube ?? '';
-    state = { role: findRole(own.role) ? own.role : '' };
-    status.textContent = 'כבר אישרת הגעה מהמכשיר הזה ✓ אפשר לעדכן ולשלוח שוב.';
-    document.getElementById('passActions')?.classList.add('is-ready');
-  }
 
   return { refresh: sync };
 }

@@ -1,5 +1,4 @@
 import { mergeConfig } from './config-schema.js';
-import { youtubeUrl } from './rsvp.js';
 
 const CONFIG_KEY = 'jamusica_config_v2';
 const RSVP_PREFIX = 'jamusica_rsvp_';
@@ -42,45 +41,30 @@ export function clearConfig() {
 /** @returns {boolean} */
 export const hasLocalConfig = () => readJson(CONFIG_KEY) !== null;
 
-/** @param {string} eventKey @returns {any} */
-export const loadOwnRsvp = (eventKey) => readJson(RSVP_PREFIX + eventKey);
-
 /**
- * Everyone who confirmed on this device, not only the latest one.
- * @param {string} eventKey
- * @returns {any[]}
+ * Drop every RSVP this phone saved. The public lists come only from the sheet.
  */
-export function loadRoster(eventKey) {
-  const data = readJson(ROSTER_PREFIX + eventKey);
-  return Array.isArray(data) ? data : [];
+export function forgetDeviceRsvps() {
+  try {
+    const keys = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && (key.startsWith(RSVP_PREFIX) || key.startsWith(ROSTER_PREFIX))) keys.push(key);
+    }
+    keys.forEach((key) => window.localStorage.removeItem(key));
+  } catch (error) {
+    console.warn('[storage] rsvp clear failed', error);
+  }
 }
 
-const samePerson = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+/** The phone does not keep a registration. @returns {null} */
+export const loadOwnRsvp = () => null;
 
-const slimRsvp = (person) => ({
-  name: person.name,
-  roles: person.roles,
-  role: person.role,
-  guests: 1,
-  song: String(person.song ?? person.note ?? '').trim().slice(0, 120),
-  youtube: youtubeUrl(person.youtube)
-});
+/** The phone does not keep a roster. @returns {any[]} */
+export const loadRoster = () => [];
 
-/**
- * Keep this device's confirmation, and add it to the roster beside anyone already saved.
- * A second drummer must not replace the first.
- * @param {string} eventKey
- * @param {any} rsvp
- * @returns {boolean}
- */
-export function saveOwnRsvp(eventKey, rsvp) {
-  const previous = readJson(RSVP_PREFIX + eventKey);
-  const people = loadRoster(eventKey);
-  [previous, rsvp].filter((person) => person?.name).forEach((person) => {
-    const at = people.findIndex((row) => samePerson(row?.name, person.name));
-    if (at >= 0) people[at] = { ...people[at], ...slimRsvp(person) };
-    else people.push(slimRsvp(person));
-  });
-  writeJson(ROSTER_PREFIX + eventKey, people.slice(-40));
-  return writeJson(RSVP_PREFIX + eventKey, rsvp);
+/** Registrations are written to the sheet only. @returns {boolean} */
+export function saveOwnRsvp() {
+  forgetDeviceRsvps();
+  return false;
 }
