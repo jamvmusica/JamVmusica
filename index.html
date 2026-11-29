@@ -280,21 +280,18 @@
     <section class="setlist" id="songs" aria-labelledby="songsTitle">
       <div class="container">
         <header class="setlist__head" data-reveal>
-          <p class="eyebrow">הסט של הערב</p>
-          <h2 class="h2" id="songsTitle">השירים שרוצים לנגן.</h2>
+          <div>
+            <p class="eyebrow">הסט של הערב</p>
+            <h2 class="h2" id="songsTitle">השירים שרוצים לנגן.</h2>
+          </div>
+          <div class="setlist__arrows">
+            <button class="reel-btn" id="songPrev" type="button" aria-label="שירים קודמים" disabled></button>
+            <button class="reel-btn" id="songNext" type="button" aria-label="שירים הבאים" disabled></button>
+          </div>
         </header>
-        <article class="ticket is-empty" id="songTicket">
-          <div class="ticket__stub" aria-hidden="true">
-            <p class="ticket__mark" dir="ltr">SETLIST</p>
-            <p class="ticket__when" id="songWhen" dir="ltr">06.12</p>
-          </div>
-          <div class="ticket__main">
-            <p class="ticket__top"><span>ג׳אםוזיקה</span><span>06.12 · אולפני ג׳וי</span></p>
-            <div class="ticket__window">
-              <ol class="ticket__roll" id="songRoll"></ol>
-            </div>
-          </div>
-        </article>
+      </div>
+      <div class="reel" id="songReel" tabindex="0" data-lenis-prevent>
+        <ol class="reel__track" id="songRoll"></ol>
       </div>
     </section>
 
