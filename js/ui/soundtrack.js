@@ -1,4 +1,4 @@
-import { startGroove, stopGroove, setScene, setStems, grooveLevel, accent, isGrooveRunning, SCENES } from '../audio/groove.js';
+import { stopGroove, setScene, setStems, grooveLevel, accent, isGrooveRunning, SCENES } from '../audio/groove.js';
 import { setSound, isSoundOn } from '../audio/engine.js';
 
 /*
@@ -57,8 +57,7 @@ export function startLevelMeter() {
  */
 export async function toggleSoundtrack(on) {
   setSound(on);
-  if (on) await startGroove(current);
-  else stopGroove();
+  stopGroove(); // the looping band was tiresome; sound now only plays the instrument you tap
   return isSoundOn();
 }
 

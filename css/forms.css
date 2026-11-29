@@ -143,7 +143,7 @@
 .finale__media img { width: 100%; height: 100%; object-fit: cover; }
 .finale__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, rgba(7, 7, 10, 0.45) 35%, rgba(7, 7, 10, 0.85) 100%); }
 .finale__content { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; text-align: center; }
-.finale__big { margin: 0; font-size: clamp(3.2rem, 13vw, 12rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.055em; }
+.finale__big { margin: 0; max-width: 100%; padding-inline: var(--gutter); font-size: clamp(2.4rem, 8vw, 6rem); font-weight: 700; line-height: 1.05; letter-spacing: 0; text-wrap: balance; }
 .finale__big .char-word { display: inline-block; white-space: nowrap; }
 .finale__big .char { display: inline-block; }
 .finale__bottom { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 1rem; padding-block: 2rem calc(2rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--fg-3); font-size: 0.85rem; }

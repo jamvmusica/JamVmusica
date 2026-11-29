@@ -35,56 +35,14 @@
   .event__actions { display: flex; flex-wrap: wrap; max-width: none; }
 }
 
-/* ---------- STUDIO STACK ---------- */
-.studio { position: relative; }
-.motion .studio { height: 700svh; }
-.studio__pin {
-  position: sticky;
-  top: 0;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  height: var(--vh);
-  overflow: hidden;
-  padding: calc(var(--nav-h) + 3svh) var(--gutter) 5svh;
-  background: radial-gradient(60% 50% at 50% 60%, rgba(139, 92, 246, 0.16), transparent 70%);
-}
-html:not(.motion) .studio__pin { position: relative; display: block; height: auto; padding-block: 120px; }
-.studio__head { text-align: center; }
-.studio__head .h2 { font-size: clamp(1.9rem, 4.6vw, 3.8rem); }
-.stack { display: grid; place-items: center; perspective: 2200px; min-height: 0; }
-.stack__scene { position: relative; width: min(56vw, 560px); aspect-ratio: 14 / 9; margin-top: 10svh; transform-style: preserve-3d; }
-.layer {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 18px;
-  background: #111;
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
-  will-change: transform;
-}
-.layer img { width: 100%; height: 100%; object-fit: cover; }
-.layer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), transparent 40%); pointer-events: none; }
-.layer__num { position: absolute; top: 12px; inset-inline-end: 14px; z-index: 1; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(0, 0, 0, 0.55); font-family: var(--mono); font-size: 0.8rem; font-weight: 700; }
-.features { position: relative; display: grid; margin: 0; padding: 0; list-style: none; min-height: 7.5rem; }
-.feature { grid-area: 1 / 1; align-self: end; justify-self: center; max-width: 420px; text-align: center; }
-.feature h3 { margin: 0.2rem 0 0.3rem; font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 900; letter-spacing: -0.03em; }
-.feature p { margin: 0; color: var(--fg-2); }
+/* ---------- STUDIO ---------- */
+.studio { padding-block: var(--section); }
+.studio__head { max-width: 16em; margin-bottom: clamp(28px, 5vw, 48px); }
+.studio__cards { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.studio__card { min-width: 0; padding: 1.35rem 1.3rem 1.5rem; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.studio__card h3 { margin: 0.35rem 0 0.35rem; font-family: var(--serif); font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 600; line-height: 1.2; }
+.studio__card p { margin: 0; color: var(--fg-2); }
 .feature__num { font-family: var(--mono); color: var(--amber); font-size: 0.85rem; font-weight: 700; }
-.studio__price { position: absolute; inset-inline: 0; bottom: 7svh; margin: 0; text-align: center; color: var(--fg-3); font-size: 0.95rem; font-weight: 500; }
+.studio__price { margin: 1.3rem 0 0; color: var(--fg-3); font-size: 0.95rem; font-weight: 500; }
 .studio__price strong { color: inherit; font-weight: 500; }
-.motion .feature, .motion .studio__price { visibility: hidden; }
-html:not(.motion) .stack { display: none; }
-html:not(.motion) .features { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3rem; }
-html:not(.motion) .feature { grid-area: auto; }
-html:not(.motion) .studio__price { position: static; margin-top: 3rem; }
-@media (min-width: 1000px) {
-  .studio__pin { grid-template-columns: 1fr 1.4fr; grid-template-rows: 1fr; column-gap: 4vw; align-items: center; }
-  .studio__head { grid-column: 1; grid-row: 1; align-self: start; margin-top: 6svh; text-align: start; }
-  .stack { grid-column: 2; grid-row: 1; height: 100%; }
-  .features { grid-column: 1; grid-row: 1; align-self: center; margin-top: 18svh; }
-  .feature { align-self: center; justify-self: start; text-align: start; }
-  .stack__scene { width: min(40vw, 560px); margin-top: 0; }
-  .studio__price { inset-inline-start: auto; inset-inline-end: 0; width: 58%; }
-}
+@media (min-width: 800px) { .studio__cards { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
