@@ -11,9 +11,8 @@ import { initPassTilt } from './ui/pass.js';
 import { renderJams, bindJams } from './ui/jams.js';
 import { initAdmin } from './ui/admin.js';
 import { renderCredits } from './ui/credits.js';
-import { startLevelMeter, toggleSoundtrack, celebrateRole } from './ui/soundtrack.js';
 import { initSmoothScroll, bindAnchors, scrollToTarget } from './motion/smooth.js';
-import { initHeroDrift, initReveals } from './motion/scenes.js';
+import { initDateReveal, initReveals } from './motion/scenes.js';
 import { initScrollFilm } from './motion/scroll-film.js';
 
 let config = loadConfig(JAMUSICA_CONFIG);
@@ -37,7 +36,14 @@ function initMotion() {
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
 
-  initHeroDrift(libs, { section: $('#hero'), photo: $('.hero__photo img'), event: $('#event') });
+  initDateReveal(libs, {
+    section: $('#hero'),
+    date: $('#heroTitle'),
+    party: $('.hero__party-in'),
+    photo: $('.hero__photo'),
+    bloom: $('.hero__bloom'),
+    event: $('#event')
+  });
   initScrollFilm(libs, { section: $('#film'), canvas: $('#filmCanvas'), film: config.film });
   initReveals(libs, { finaleChars: splitChars($('#finaleBig')), finaleImg: $('.finale__media img'), finale: $('#finale') });
 }
@@ -75,9 +81,7 @@ function boot() {
     links: $$('.nav__links a'),
     eventSection: $('#event'),
     ScrollTrigger: animated ? libs.ScrollTrigger : null,
-    onToggleSound: toggleSoundtrack,
   });
-  startLevelMeter();
 
   // the stage listens for the form's selection, so it is set up first
   const stage = initStage({ getConfig });
@@ -86,7 +90,6 @@ function boot() {
     onSubmitted: (value) => {
       stage.celebrateOwn();
       stage.refresh();
-      celebrateRole(value?.role);
     },
   });
   rsvp.refresh();

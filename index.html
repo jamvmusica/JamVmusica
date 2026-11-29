@@ -43,10 +43,7 @@
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <button class="nav__logo" id="brandLogo" type="button" aria-label="ג׳אםוזיקה — חזרה להתחלה">
-        <span class="eq eq--sound" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>ג׳אםוזיקה</span>
-      </button>
+      <button class="nav__logo" id="brandLogo" type="button" aria-label="ג׳אםוזיקה — חזרה להתחלה">ג׳אםוזיקה</button>
       <nav class="nav__links" aria-label="ניווט ראשי">
         <a href="#event">הג׳אם</a>
         <a href="#stage">הבמה</a>
@@ -54,9 +51,6 @@
         <a href="#jams">ג׳אמים</a>
       </nav>
       <div class="nav__actions">
-        <button class="nav__sound" id="soundToggle" type="button" data-sound-toggle aria-pressed="false" aria-label="הפעלת סאונד">
-          <span class="eq eq--sound" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        </button>
         <a class="btn btn--primary nav__cta" id="navCta" href="#rsvp" data-rsvp-cta data-label="אישור הגעה">
           <span class="nav__when" id="navWhen"><span class="num" id="navDate"></span><span id="navDays"></span><span class="num nav__clock" id="navClock"></span></span>
           <span class="nav__cta-label" data-cta-label>אישור הגעה</span>
@@ -69,28 +63,20 @@
   <main id="main">
     <!-- ============ 1. HERO — the room, the name, the next jam ============ -->
     <section class="hero" id="hero" aria-labelledby="heroTitle">
-      <div class="hero__room" aria-hidden="true">
-        <div class="hero__photo photo"><img src="assets/img/inst-drums.jpg" alt="" decoding="async" fetchpriority="high"></div>
-        <div class="hero__beam"></div>
-      </div>
-      <div class="container hero__inner">
-        <div class="hero__brand">
-          <h1 class="hero__title" id="heroTitle">ג׳אםוזיקה</h1>
+      <div class="hero__pin">
+        <div class="hero__room" aria-hidden="true">
+          <div class="hero__photo photo"><img src="assets/img/inst-drums.jpg" alt="" decoding="async" fetchpriority="high"></div>
+          <div class="hero__beam"></div>
+          <div class="hero__bloom"></div>
         </div>
-        <div class="hero__next">
-          <p class="num hero__date" id="heroDate"></p>
-          <div class="hero__event">
-            <p class="hero__label" id="heroLabel">הג׳אם הקרוב</p>
-            <p class="hero__event-title" id="heroEventTitle"></p>
-            <p class="hero__when" id="heroWhen"></p>
-            <p class="hero__where" id="heroWhere"></p>
-          </div>
-          <div class="hero__actions">
-            <a class="btn btn--primary btn--xl" id="heroCta" href="#rsvp" data-rsvp-cta data-label="אני בא/ה"><span data-cta-label>אני בא/ה</span></a>
-            <button class="hero__sound" type="button" data-sound-toggle aria-pressed="false">
-              <span class="eq eq--sound" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-              <span data-sound-label>הפעלת סאונד</span>
-            </button>
+        <h1 class="num hero__date" id="heroTitle"><span class="sr-only">הג׳אם הקרוב </span><span id="heroDate"></span></h1>
+        <div class="hero__party" id="heroParty">
+          <div class="hero__party-in">
+          <p class="hero__label" id="heroLabel">הג׳אם הקרוב</p>
+          <p class="hero__event-title" id="heroEventTitle"></p>
+          <p class="hero__when" id="heroWhen"></p>
+          <p class="hero__where" id="heroWhere"></p>
+          <a class="btn btn--primary btn--xl" id="heroCta" href="#rsvp" data-rsvp-cta data-label="אני בא/ה"><span data-cta-label>אני בא/ה</span></a>
           </div>
         </div>
       </div>
@@ -151,7 +137,6 @@
           <p class="stage__lead" id="stageLead"></p>
           <p class="stage__hint" id="stageHint">
             <span id="stageHintText">בכל עמדה יש מקום לכמה נגנים. לחצו כדי לבחור.</span>
-            <button class="textlink" id="stageSound" type="button" data-sound-toggle aria-pressed="false"><span data-sound-label>הפעלת סאונד</span></button>
           </p>
         </header>
 

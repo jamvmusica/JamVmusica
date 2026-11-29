@@ -1,5 +1,5 @@
-import { summarizeLineup, withOwnRsvp } from '../core/lineup.js';
-import { loadOwnRsvp } from '../core/storage.js';
+import { summarizeLineup, mergePeople } from '../core/lineup.js';
+import { loadOwnRsvp, loadRoster } from '../core/storage.js';
 
 const FETCH_TIMEOUT_MS = 8000;
 
@@ -26,9 +26,15 @@ export async function fetchRemoteLineup(url, eventKey) {
   }
 }
 
-/** What this device knows without the network: its own RSVP, if any. */
+/** People saved on this device: the whole roster, not only the latest confirmation. */
+function localsFor(eventKey) {
+  const own = loadOwnRsvp(eventKey);
+  return mergePeople(loadRoster(eventKey), own ? [own] : []);
+}
+
+/** What this device knows without the network. */
 export function localLineup(config) {
-  return summarizeLineup(withOwnRsvp([], loadOwnRsvp(config.featuredEvent.isoDate)));
+  return summarizeLineup(localsFor(config.featuredEvent.isoDate));
 }
 
 let requestSeq = 0;
@@ -45,5 +51,6 @@ export async function loadLineup(config) {
   const seq = requestSeq;
   const remote = await fetchRemoteLineup(config.googleSheetsWebhookUrl, eventKey);
   if (seq !== requestSeq) return null;
-  return { summary: summarizeLineup(withOwnRsvp(remote.rows, loadOwnRsvp(eventKey))), ok: remote.ok };
+  const rows = mergePeople(remote.rows, localsFor(eventKey));
+  return { summary: summarizeLineup(rows), ok: remote.ok, rows };
 }

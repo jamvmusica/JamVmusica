@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeLineup, firstName, displayName, withOwnRsvp, isSamePerson } from '../js/core/lineup.js';
+import { summarizeLineup, firstName, displayName, withOwnRsvp, isSamePerson, mergePeople } from '../js/core/lineup.js';
 import {
   sanitizeConfig, mergeConfig, configToSource, sanitizeHttpsUrl, sanitizeAssetPath
 } from '../js/core/config-schema.js';
@@ -56,6 +56,16 @@ test('withOwnRsvp appends only when missing, updates changed roles, never mutate
   assert.deepEqual(switched, [{ name: 'דנה', roles: ['guitar', 'vocals'], role: 'guitar', guests: 2 }]);
   assert.equal(rows[0].role, 'keys');
   assert.equal(withOwnRsvp(rows, null), rows);
+});
+
+test('a second drummer is added beside the first, and the same person only updates', () => {
+  const first = [{ name: 'נועה', role: 'drums', guests: 1 }];
+  const both = mergePeople(first, [{ name: 'עומר', roles: ['drums'], guests: 1 }]);
+  assert.deepEqual(summarizeLineup(both).byRole.drums.names, ['נועה', 'עומר']);
+  const updated = mergePeople(both, [{ name: 'עומר', roles: ['drums', 'vocals'], guests: 2 }]);
+  assert.deepEqual(summarizeLineup(updated).byRole.drums.names, ['נועה', 'עומר']);
+  assert.deepEqual(summarizeLineup(updated).byRole.vocals.names, ['עומר']);
+  assert.equal(updated.length, 2);
 });
 
 test('an RSVP saved on this device before several instruments were allowed still shows up', () => {

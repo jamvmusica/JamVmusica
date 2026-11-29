@@ -94,3 +94,15 @@ export function withOwnRsvp(rows, own) {
 export function isSamePerson(name, other) {
   return Boolean(displayName(name)) && sameName(name, other);
 }
+
+/**
+ * Remote rows first, then each local confirmation: a new person is added,
+ * the same person updates their own row, and nobody else is replaced.
+ * @param {unknown} remote
+ * @param {unknown} locals
+ * @returns {unknown[]}
+ */
+export function mergePeople(remote, locals) {
+  const base = Array.isArray(remote) ? remote : [];
+  return (Array.isArray(locals) ? locals : []).reduce((rows, person) => withOwnRsvp(rows, person), base);
+}

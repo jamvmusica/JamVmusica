@@ -1,28 +1,20 @@
 import { ROLES, findRole, roleLabels, rolesOf } from '../core/roles.js';
-import { isSamePerson } from '../core/lineup.js';
-import { loadOwnRsvp } from '../core/storage.js';
-import { ROLE_SOUNDS } from '../audio/instruments.js';
-import { isSoundOn } from '../audio/engine.js';
-import { onStep, setStems, setScene, isGrooveRunning, BPM, STEMS } from '../audio/groove.js';
-import { currentScene } from './soundtrack.js';
+import { isSamePerson, summarizeLineup, mergePeople } from '../core/lineup.js';
+import { loadOwnRsvp, loadRoster } from '../core/storage.js';
 import { eventIsPast } from './event-panel.js';
 import { loadLineup, localLineup } from './lineup.js';
 import { TOGGLE_ROLE_EVENT, ROLES_CHANGED_EVENT } from './role-events.js';
-import { SOUND_EVENT } from './nav.js';
 import { el, prefersReducedMotion } from './dom.js';
 
 /*
  * The stage: one drawing that shows who is coming and on what.
  * Every role is a position; confirmed friends stand on theirs by name, an empty position
- * stays dim. Tapping a position plays the instrument and toggles it in the RSVP form.
- * The first time the stage scrolls into view the lights come up one position per beat —
- * and when the soundtrack is playing, each friend's instrument joins the groove with them.
+ * stays dim. Tapping a position toggles it in the RSVP form.
+ * The first time the stage scrolls into view the lights come up one position per beat.
  */
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ORDER = ['drums', 'bass', 'keys', 'guitar', 'vocals', 'winds'];
-const STEM = { drums: 'drums', bass: 'bass', keys: 'keys', guitar: 'guitar', vocals: 'vox', winds: 'lead', party: 'perc' };
-const LEVEL = { drums: 1, bass: 1, keys: 0.8, guitar: 0.7, vox: 0.6, lead: 0.7, perc: 0.8 };
-const BEAT_MS = 60000 / BPM;
+const BEAT_MS = 520;
 const MAX_NAMES = 8;
 
 /** A quiet invitation on each empty position. */
@@ -85,7 +77,6 @@ export function initStage({ getConfig }) {
   const title = document.getElementById('stageTitle');
   const lead = document.getElementById('stageLead');
   const hintText = document.getElementById('stageHintText');
-  const hintSound = document.getElementById('stageSound');
   const statusBox = document.getElementById('stageStatus');
   const statusText = document.getElementById('stageStatusText');
   const retry = document.getElementById('stageRetry');
@@ -97,6 +88,7 @@ export function initStage({ getConfig }) {
   document.getElementById('stageSpots').replaceChildren(...ORDER.map((id) => spots[id].node));
 
   let summary = localLineup(getConfig());
+  let shownRows = [];
   let state = 'ready'; // 'loading' | 'ready' | 'error'
   let selected = [];
   let inView = false;
@@ -107,12 +99,9 @@ export function initStage({ getConfig }) {
   const past = () => eventIsPast(getConfig().featuredEvent);
 
   function renderHint() {
-    const sound = isSoundOn();
-    const room = 'בכל עמדה יש מקום לכמה נגנים. ';
     hintText.textContent = past()
-      ? `${room}לחצו על עמדה כדי לשמוע אותה.`
-      : sound ? `${room}לחצו כדי לשמוע ולבחור.` : `${room}לחצו כדי לבחור. רוצים גם לשמוע?`;
-    hintSound.hidden = sound;
+      ? 'בכל עמדה יש מקום לכמה נגנים.'
+      : 'בכל עמדה יש מקום לכמה נגנים. לחצו כדי לבחור.';
   }
 
   function renderPick() {
@@ -190,40 +179,20 @@ export function initStage({ getConfig }) {
     });
   }
 
-  /** Lights up one position per beat; the groove (when playing) is the clock, a timer otherwise. */
+  /** Lights up one position per beat. */
   function lightUp() {
     lights = 'running';
-    const band = isGrooveRunning() && summary.people > 0;
-    if (band) setStems({ ...Object.fromEntries(STEMS.map((stem) => [stem, 0])), perc: 0.5 }, 0.5);
     let index = 0;
-    let lastBeat = 0;
-    let lastGrooveBeat = 0;
-    let unsubscribe = () => {};
-    let fallback = 0;
-
-    const finish = () => {
-      lights = 'up';
-      unsubscribe();
-      clearInterval(fallback);
-      if (band) window.setTimeout(() => setScene(currentScene(), 1.6), BEAT_MS * 4);
-      window.setTimeout(() => { room.classList.remove('is-dark'); if (flarePending && inView) flare(); }, 1400);
-    };
-    // one beat source: the groove when it plays, a steady clock otherwise (never both)
-    const advance = (fromGroove) => {
+    const timer = window.setInterval(() => {
       if (lights !== 'running') return;
-      const now = performance.now();
-      if (fromGroove) lastGrooveBeat = now;
-      else if (now - lastGrooveBeat < BEAT_MS * 1.5) return;
-      if (now - lastBeat < BEAT_MS * 0.6) return;
-      lastBeat = now;
       const id = ORDER[index];
       spots[id].node.classList.add('is-on');
-      if (band && summary.byRole[id].count > 0) setStems({ [STEM[id]]: LEVEL[STEM[id]] }, 0.25);
       index += 1;
-      if (index >= ORDER.length) finish();
-    };
-    unsubscribe = onStep((info) => { if (info.beat) advance(true); });
-    fallback = window.setInterval(() => advance(false), BEAT_MS);
+      if (index < ORDER.length) return;
+      lights = 'up';
+      clearInterval(timer);
+      window.setTimeout(() => { room.classList.remove('is-dark'); if (flarePending && inView) flare(); }, 900);
+    }, BEAT_MS);
   }
 
   // The dark state is only ever applied together with the observer that lifts it.
@@ -244,7 +213,6 @@ export function initStage({ getConfig }) {
     const button = event.target instanceof Element ? event.target.closest('.spot__btn') : null;
     if (!button) return;
     const id = button.getAttribute('data-role');
-    ROLE_SOUNDS[id]?.();
     const { node } = spots[id];
     node.classList.remove('is-hit');
     void node.offsetWidth;
@@ -256,10 +224,9 @@ export function initStage({ getConfig }) {
     selected = Array.isArray(event.detail?.roles) ? event.detail.roles : [];
     renderPick();
   });
-  document.addEventListener(SOUND_EVENT, renderHint);
-
   async function refresh() {
     const config = getConfig();
+    const eventKey = config.featuredEvent.isoDate;
     if (config.googleSheetsWebhookUrl) {
       state = 'loading';
       if (summary.people === 0) summary = localLineup(config);
@@ -267,7 +234,10 @@ export function initStage({ getConfig }) {
     }
     const result = await loadLineup(config);
     if (!result) return; // a newer refresh is on its way
-    summary = result.summary;
+    const locals = mergePeople(loadRoster(eventKey), [loadOwnRsvp(eventKey)].filter(Boolean));
+    // a failed reload must not throw away people we already had on stage
+    shownRows = result.ok ? result.rows : mergePeople(shownRows, locals);
+    summary = summarizeLineup(shownRows);
     state = result.ok ? 'ready' : 'error';
     render();
   }

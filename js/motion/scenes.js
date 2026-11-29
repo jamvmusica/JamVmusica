@@ -7,23 +7,33 @@ import { splitWords } from '../ui/dom.js';
 const pinned = (trigger, scrub = 0.8) => ({ trigger, start: 'top top', end: 'bottom bottom', scrub, invalidateOnRefresh: true });
 
 /**
- * The room drifts a little as the hero scrolls away. Text stays in normal flow,
- * so a line never slides up onto the one above it.
+ * The opening is only the date. Scrolling grows it until it passes the edges of the
+ * frame, and the party — title, when, where — is what remains in the middle.
  * @param {{ gsap: any }} libs
- * @param {{ section: HTMLElement, photo: HTMLElement | null, event: HTMLElement | null }} parts
+ * @param {{ section: HTMLElement, date: HTMLElement | null, party: HTMLElement | null, photo: HTMLElement | null, bloom: HTMLElement | null, event: HTMLElement | null }} parts
  */
-export function initHeroDrift({ gsap }, { section, photo, event }) {
-  if (photo) {
-    gsap.fromTo(photo, { yPercent: -4, scale: 1.1 }, {
-      yPercent: 5, scale: 1.1, ease: 'none',
-      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
-    });
-  }
+export function initDateReveal({ gsap }, { section, date, party, photo, bloom, event }) {
+  if (!section || !date) return;
+  gsap.set(date, { scale: 1, autoAlpha: 1, transformOrigin: '50% 50%' });
+  if (party) gsap.set(party, { autoAlpha: 0, y: 28 });
+  if (photo) gsap.set(photo, { autoAlpha: 0.08, scale: 1.14 });
+  if (bloom) gsap.set(bloom, { scale: 0.4, autoAlpha: 0.25, transformOrigin: '50% 50%' });
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom bottom', scrub: 0.65 }
+  });
+  tl.to(date, { scale: 2.7, duration: 0.56 }, 0);
+  if (bloom) tl.to(bloom, { scale: 6.5, autoAlpha: 0.85, duration: 0.56 }, 0);
+  if (photo) tl.to(photo, { autoAlpha: 0.78, scale: 1, duration: 0.64 }, 0.06);
+  tl.to(date, { autoAlpha: 0, scale: 3.2, duration: 0.14, ease: 'power1.in' }, 0.52);
+  if (party) tl.to(party, { autoAlpha: 1, y: 0, duration: 0.18, ease: 'power2.out' }, 0.72);
+
   const eventBody = event?.querySelector('.event__info');
   if (eventBody) {
-    gsap.fromTo(eventBody, { autoAlpha: 0.35 }, {
+    gsap.fromTo(eventBody, { autoAlpha: 0.15 }, {
       autoAlpha: 1, ease: 'none',
-      scrollTrigger: { trigger: event, start: 'top 88%', end: 'top 55%', scrub: true },
+      scrollTrigger: { trigger: event, start: 'top 92%', end: 'top 58%', scrub: true }
     });
   }
 }

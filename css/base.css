@@ -169,17 +169,6 @@ a { color: inherit; }
 .btn--xl { min-height: 58px; padding: 0.95rem 2.2rem; font-size: 1.1rem; }
 .btn--sm { min-height: 36px; padding: 0.4rem 0.9rem; font-size: 0.85rem; }
 
-/* ---------- equalizer bars (logo, sound controls) ---------- */
-.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-.eq i { width: 2px; height: 100%; border-radius: 2px; background: var(--amber); transform-origin: bottom; animation: eq 1.3s var(--ease-soft) infinite; }
-.eq i:nth-child(2) { animation-delay: -0.45s; }
-.eq i:nth-child(3) { animation-delay: -0.9s; }
-.eq i:nth-child(4) { animation-delay: -0.2s; }
-@keyframes eq { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
-/* a sound control only moves while the soundtrack actually plays */
-.eq--sound i { background: currentColor; animation-play-state: paused; transform: scaleY(0.3); }
-.sound-on .eq--sound i { background: var(--amber); animation-play-state: running; }
-
 /* ---------- grain, vignette, fx canvas ---------- */
 .grain {
   position: fixed;
@@ -234,10 +223,6 @@ a { color: inherit; }
 .nav__links a:hover, .nav__links a.is-active { color: var(--fg); }
 .nav__links a:hover::after, .nav__links a.is-active::after { opacity: 1; }
 .nav__actions { display: flex; align-items: center; gap: 0.5rem; }
-.nav__sound { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: none; color: var(--fg-2); }
-.nav__sound::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(var(--amber-rgb), 0.6), 0 0 26px rgba(var(--amber-rgb), 0.5); opacity: 0; transition: opacity 0.5s var(--ease-soft); pointer-events: none; }
-.nav__sound:hover::after { opacity: 0.6; }
-.nav__sound.is-on::after { opacity: calc(0.35 + var(--level, 0) * 1.3); transition: none; }
 /* call to action; once the event section has scrolled away it also carries the date and countdown */
 .nav__cta { min-width: 0; min-height: 44px; padding: 0.4rem 1.05rem; gap: 0.6rem; font-size: 0.92rem; }
 .nav__when { display: none; align-items: center; gap: 0.5rem; min-width: 0; padding-inline-end: 0.6rem; border-inline-end: 1px solid rgba(26, 18, 6, 0.28); font-weight: 600; }
