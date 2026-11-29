@@ -59,7 +59,7 @@ export function renderInstruments(track) {
 export function updateInstrumentCounts(byRole) {
   document.querySelectorAll('[data-count-for]').forEach((node) => {
     const count = byRole[node.getAttribute('data-count-for')]?.count ?? 0;
-    node.textContent = count > 0 ? `${count} כבר בפנים` : 'עוד פנוי';
+    node.textContent = count > 1 ? `${count} אנשים` : count === 1 ? 'אדם אחד' : 'עוד פנוי';
     node.classList.toggle('is-filled', count > 0);
   });
 }

@@ -5,7 +5,7 @@ import { el } from './dom.js';
 import { updateInstrumentCounts } from './instruments.js';
 
 const FETCH_TIMEOUT_MS = 8000;
-const MAX_NAMES = 6;
+const MAX_NAMES = 8;
 
 /**
  * GET the RSVP list from the Google Apps Script web app (names + roles; phones never leave the sheet).
@@ -30,25 +30,30 @@ export async function fetchRemoteLineup(url, eventKey) {
   }
 }
 
-/** One festival-poster row: real photo, role, and the musicians' names in big condensed type. */
+/** One festival-poster row: the instrument, then every person on it as their own line. */
 function row(role, info, { celebrant, ownName }) {
   const shown = info.names.slice(0, MAX_NAMES);
   const extra = info.names.length - shown.length;
   const names = shown.length
-    ? shown.flatMap((name, i) => [
-      i ? el('span', { class: 'poster__sep', 'aria-hidden': 'true', text: '·' }) : null,
+    ? shown.map((name) => el('span', { class: 'poster__person' }, [
       el('span', {
         class: `poster__name${celebrant && name.includes(celebrant) ? ' is-star' : ''}${ownName && name.toLowerCase() === ownName ? ' is-you' : ''}`,
         text: name,
       }),
       celebrant && name.includes(celebrant) ? el('span', { class: 'poster__tag', text: 'יום הולדת' }) : null,
-    ])
-    : [el('span', { class: 'poster__name is-open', text: role.instrument ? 'מחכה לך' : 'עוד מקום בקהל' })];
+    ]))
+    : [el('span', { class: 'poster__name is-open', text: 'מחכה לך' })];
   return el('li', { class: `poster__row${info.count ? ' is-filled' : ''}`, 'data-role': role.id }, [
     el('span', { class: 'poster__img', 'aria-hidden': 'true' }, [el('img', { src: role.image, alt: '', loading: 'lazy', decoding: 'async' })]),
     el('span', { class: 'poster__role' }, [el('span', { class: 'poster__latin', dir: 'ltr', text: role.latin }), role.label]),
-    el('span', { class: 'poster__names' }, [...names, extra > 0 ? el('span', { class: 'poster__more', text: `+${extra}` }) : null]),
-    el('span', { class: 'poster__count', dir: 'ltr', text: String(info.count) }),
+    el('span', { class: 'poster__names' }, [
+      ...names,
+      extra > 0 ? el('span', { class: 'poster__more', text: `ועוד ${extra}` }) : null,
+    ]),
+    el('span', { class: 'poster__count' }, [
+      el('span', { class: 'poster__count-num', dir: 'ltr', text: String(info.count) }),
+      info.count > 1 ? el('span', { class: 'poster__count-label', text: 'אנשים' }) : null,
+    ]),
   ]);
 }
 
@@ -104,7 +109,7 @@ export async function refreshLineup(config, gsap) {
   const note = document.getElementById('lineupNote');
   if (note) {
     note.textContent = config.googleSheetsWebhookUrl
-      ? 'הרשימה מתעדכנת מכל אישורי ההגעה — כל מי שנכנס לאתר רואה מי בא ועל מה.'
+      ? 'בכל כלי ובשירה יש מקום לכמה אנשים. כל שם כאן הוא מישהו שאישר הגעה.'
       : 'הרשימה המלאה תופיע כאן ברגע שהמארגנים יחברו את גיליון האישורים.';
   }
   return summary;
