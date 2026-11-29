@@ -326,7 +326,14 @@
 
           <div class="field">
             <label for="rsvpNote">שיר שבא לך לג׳מג׳ם <span class="muted">(לא חובה)</span></label>
-            <input id="rsvpNote" name="note" type="text" maxlength="120" placeholder="למשל: Superstition">
+            <input id="rsvpNote" name="note" type="text" maxlength="120" placeholder="למשל: Superstition" aria-describedby="err-note">
+            <p class="field__error" id="err-note" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="rsvpYoutube">קישור ליוטיוב <span class="muted">(לא חובה)</span></label>
+            <input id="rsvpYoutube" name="youtube" type="url" inputmode="url" dir="ltr" maxlength="200" placeholder="https://youtu.be/…" aria-describedby="err-youtube">
+            <p class="field__error" id="err-youtube" aria-live="polite"></p>
           </div>
 
           <button class="btn btn--primary btn--xl" type="submit" id="rsvpSubmit">אישור הגעה</button>

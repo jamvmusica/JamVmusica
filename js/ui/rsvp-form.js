@@ -52,6 +52,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   const nameInput = document.getElementById('rsvpName');
   const phoneInput = document.getElementById('rsvpPhone');
   const noteInput = document.getElementById('rsvpNote');
+  const youtubeInput = document.getElementById('rsvpYoutube');
   const chips = document.getElementById('roleChips');
   const status = document.getElementById('rsvpStatus');
   const submitBtn = document.getElementById('rsvpSubmit');
@@ -89,7 +90,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   const setError = (field, msg) => {
     const node = document.getElementById(`err-${field}`);
     if (node) node.textContent = msg;
-    const input = { name: nameInput, phone: phoneInput }[field];
+    const input = { name: nameInput, phone: phoneInput, note: noteInput, youtube: youtubeInput }[field];
     input?.setAttribute('aria-invalid', msg ? 'true' : 'false');
   };
 
@@ -113,6 +114,8 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
 
   nameInput.addEventListener('input', () => { setError('name', ''); sync(); });
   phoneInput.addEventListener('input', () => setError('phone', ''));
+  noteInput.addEventListener('input', () => setError('note', ''));
+  youtubeInput?.addEventListener('input', () => setError('youtube', ''));
 
   document.addEventListener(PICK_ROLE_EVENT, (e) => {
     setRole(e.detail.role);
@@ -125,10 +128,10 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
     if (busy) return;
     const cfg = getConfig();
     if (eventIsPast(cfg.featuredEvent)) { toast('האירוע כבר חלף — נתראה בג׳אם הבא!'); return; }
-    const result = validateRsvp({ name: nameInput.value, role: state.role, guests: 1, phone: phoneInput.value, note: noteInput.value });
-    ['name', 'role', 'phone'].forEach((f) => setError(f, result.errors[f] ?? ''));
+    const result = validateRsvp({ name: nameInput.value, role: state.role, guests: 1, phone: phoneInput.value, note: noteInput.value, youtube: youtubeInput?.value });
+    ['name', 'role', 'phone', 'note', 'youtube'].forEach((f) => setError(f, result.errors[f] ?? ''));
     if (!result.ok) {
-      (result.errors.name ? nameInput : result.errors.phone ? phoneInput : chips.querySelector('[role="radio"]'))?.focus();
+      (result.errors.name ? nameInput : result.errors.phone ? phoneInput : result.errors.note ? noteInput : result.errors.youtube ? youtubeInput : chips.querySelector('[role="radio"]'))?.focus();
       status.textContent = 'חסרים כמה פרטים — סימנו לך מה לתקן.';
       return;
     }
@@ -173,7 +176,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   document.getElementById('passIcs')?.addEventListener('click', () => downloadIcs(getConfig().featuredEvent));
   document.getElementById('passShare')?.addEventListener('click', () => {
     const cfg = getConfig();
-    const result = validateRsvp({ name: nameInput.value || 'חבר/ה', role: state.role || 'party', guests: 1, note: noteInput.value });
+    const result = validateRsvp({ name: nameInput.value || 'חבר/ה', role: state.role || 'party', guests: 1, note: noteInput.value, youtube: youtubeInput?.value });
     const text = buildShareText({
       rsvp: result.value,
       event: cfg.featuredEvent,
@@ -189,6 +192,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
     nameInput.value = own.name;
     phoneInput.value = own.phone ?? '';
     noteInput.value = own.note ?? own.song ?? '';
+    if (youtubeInput) youtubeInput.value = own.youtube ?? '';
     state = { role: findRole(own.role) ? own.role : '' };
     status.textContent = 'כבר אישרת הגעה מהמכשיר הזה ✓ אפשר לעדכן ולשלוח שוב.';
     document.getElementById('passActions')?.classList.add('is-ready');

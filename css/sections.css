@@ -277,9 +277,20 @@ html:not(.motion) .rail__viewport { overflow-x: auto; scroll-snap-type: x mandat
 .ticket:hover .ticket__roll,
 .ticket:focus-within .ticket__roll { animation-play-state: paused; }
 .tune { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0.15rem 0.8rem; padding: 0.85rem 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.12); }
-.tune__n { grid-row: 1 / span 2; align-self: center; color: var(--amber); font-family: var(--mono); font-size: 0.85rem; }
+.tune__n { grid-column: 1; grid-row: 1 / span 2; align-self: center; color: var(--amber); font-family: var(--mono); font-size: 0.85rem; }
+.tune:has(.tune__watch) .tune__n { grid-row: 1 / span 3; }
+.tune__title, .tune__who, .tune__watch { grid-column: 2; }
 .tune__title { font-family: 'Karantina', var(--font); font-size: clamp(2rem, 4vw, 3rem); line-height: 0.9; }
 .tune__who { display: flex; flex-direction: column; gap: 0.15rem; color: var(--fg-2); font-size: 0.95rem; }
+.tune__watch {
+  justify-self: start;
+  margin-top: 0.15rem;
+  color: var(--amber);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.tune__watch:hover { text-decoration: underline; }
 .tune--empty .tune__title { color: var(--fg-3); }
 @keyframes ticket-float {
   0%, 100% { transform: rotate(-0.6deg) translateY(0); }

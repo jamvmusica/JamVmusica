@@ -81,13 +81,15 @@ test('collectSongs groups the same title and keeps who asked', () => {
     { name: 'איתי לוי', role: 'winds', song: 'Superstition' },
     { name: 'נועה', role: 'vocals', note: 'superstition' },
     { name: 'עומר', role: 'guitar', song: '  ' },
-    { name: 'דנה', roles: ['keys'], note: 'Redbone' }
+    { name: 'דנה', roles: ['keys'], note: 'Redbone', youtube: 'https://youtu.be/dQw4w9WgXcQ' }
   ]);
   assert.equal(songs.length, 2);
   assert.equal(songs[0].title, 'Superstition');
   assert.deepEqual(songs[0].people.map((person) => person.name), ['איתי לוי', 'נועה']);
   assert.equal(songs[0].people[0].role, 'winds');
   assert.equal(songs[1].title, 'Redbone');
+  assert.equal(songs[1].youtube, 'https://youtu.be/dQw4w9WgXcQ');
+  assert.equal(songs[0].youtube, '');
   const kept = withOwnRsvp([{ name: 'איתי לוי', role: 'winds', song: 'Superstition' }], { name: 'איתי לוי', role: 'winds', guests: 1, note: 'Redbone' });
   assert.equal(kept[0].song, 'Redbone');
 });

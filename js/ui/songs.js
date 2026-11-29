@@ -10,7 +10,16 @@ const tune = (song, index) => el('li', { class: 'tune' }, [
     const role = findRole(person.role);
     const label = role?.instrument ? role.label : '';
     return el('span', { text: label ? `${person.name} · ${label}` : person.name });
-  }))
+  })),
+  song.youtube
+    ? el('a', {
+      class: 'tune__watch',
+      href: song.youtube,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'לצפייה ביוטיוב'
+    })
+    : null
 ]);
 
 /**

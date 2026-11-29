@@ -1,5 +1,5 @@
 import { ROLE_IDS, FALLBACK_ROLE_ID, rolesOf } from './roles.js';
-import { sanitizeText, clampGuests } from './rsvp.js';
+import { sanitizeText, clampGuests, youtubeUrl } from './rsvp.js';
 
 /**
  * @param {unknown} name
@@ -81,6 +81,8 @@ export function withOwnRsvp(rows, own) {
   const mine = { roles, role: roles[0], guests: own.guests };
   const song = sanitizeText(own.song ?? own.note, 120);
   if (song) mine.song = song;
+  const youtube = youtubeUrl(own.youtube);
+  if (youtube) mine.youtube = youtube;
   // the sheet may already hold this RSVP (same person, maybe with older roles) — never count twice
   const exists = list.some((row) => sameName(row?.name, own.name));
   return exists
@@ -101,7 +103,7 @@ export function isSamePerson(name, other) {
  * Songs people asked to play, grouped by title, with everyone who asked.
  * A row may call the song `song` (from the sheet) or `note` (from this device).
  * @param {unknown} rows
- * @returns {{ title: string, people: { name: string, role: string }[] }[]}
+ * @returns {{ title: string, youtube: string, people: { name: string, role: string }[] }[]}
  */
 export function collectSongs(rows) {
   const list = Array.isArray(rows) ? rows : [];
@@ -111,10 +113,11 @@ export function collectSongs(rows) {
     const name = displayName(row?.name);
     if (!title || !name) return;
     const key = title.toLowerCase();
-    const entry = map.get(key) ?? { title, people: [] };
+    const entry = map.get(key) ?? { title, youtube: '', people: [] };
     if (!entry.people.some((person) => sameName(person.name, name))) {
       entry.people.push({ name, role: lineupRoles(row)[0] ?? '' });
     }
+    if (!entry.youtube) entry.youtube = youtubeUrl(row?.youtube);
     map.set(key, entry);
   });
   return [...map.values()];

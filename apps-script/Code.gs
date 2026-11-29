@@ -11,10 +11,10 @@
  * doPost  — appends an RSVP row (called by the site with a text/plain JSON body).
  * doGet   — returns { ok, rows: [{ name, role, guests }] } for ?event=YYYY-MM-DD.
  *           Names are shown on the site's lineup (set SHOW_FULL_NAMES = false for first names only).
- *           Phones and notes never leave the sheet.
+ *           The song title and a YouTube link are returned. Phones never leave the sheet.
  */
 const SHEET_NAME = 'RSVP';
-const HEADERS = ['timestamp', 'eventKey', 'event', 'name', 'role', 'guests', 'amount', 'phone', 'note'];
+const HEADERS = ['timestamp', 'eventKey', 'event', 'name', 'role', 'guests', 'amount', 'phone', 'note', 'youtube'];
 const ROLES = ['guitar', 'bass', 'drums', 'keys', 'vocals', 'winds', 'party'];
 const MAX_ROWS_RETURNED = 500;
 const SHOW_FULL_NAMES = true;
@@ -24,11 +24,28 @@ function getSheet_() {
   const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
-    // Keep eventKey and phone as plain text (otherwise Sheets turns them into a Date / drops the leading 0).
-    sheet.getRange('B:B').setNumberFormat('@');
-    sheet.getRange('H:H').setNumberFormat('@');
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    const header = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS.map(function (name, i) { return header[i] || name; })]);
   }
+  // Keep eventKey and phone as plain text (otherwise Sheets turns them into a Date / drops the leading 0).
+  sheet.getRange('B:B').setNumberFormat('@');
+  sheet.getRange('H:H').setNumberFormat('@');
   return sheet;
+}
+
+/** Only a real YouTube link is stored or shown. Anything else becomes empty. */
+function youtube_(value) {
+  const text = String(value == null ? '' : value).trim().slice(0, 200);
+  let match = text.match(/^https?:\/\/(?:www\.|m\.|music\.)?youtube\.com\/watch\?(?:[^#\s]*&)?v=([\w-]{6,20})/i);
+  if (match) return 'https://www.youtube.com/watch?v=' + match[1];
+  match = text.match(/^https?:\/\/youtu\.be\/([\w-]{6,20})/i);
+  if (match) return 'https://youtu.be/' + match[1];
+  match = text.match(/^https?:\/\/(?:www\.|m\.)?youtube\.com\/(shorts|embed|live)\/([\w-]{6,20})/i);
+  if (match) return 'https://www.youtube.com/' + match[1].toLowerCase() + '/' + match[2];
+  match = text.match(/^https?:\/\/(?:www\.)?youtube\.com\/playlist\?(?:[^#\s]*&)?list=([\w-]{10,80})/i);
+  if (match) return 'https://www.youtube.com/playlist?list=' + match[1];
+  return '';
 }
 
 /** eventKey cell → "YYYY-MM-DD" even if Sheets already coerced it into a Date. */
@@ -69,7 +86,8 @@ function doPost(e) {
       guests,
       Math.max(0, Math.round(Number(data.amount)) || 0),
       clean_(data.phone, 16),
-      clean_(data.note, 120)
+      clean_(data.note, 120),
+      youtube_(data.youtube)
     ];
     const sheet = getSheet_();
     // Upsert: the same name re-submitting for the same event updates its row instead of duplicating.
@@ -100,7 +118,8 @@ function doGet(e) {
         name: SHOW_FULL_NAMES ? String(r[3]).replace(/^'/, '').trim() : String(r[3]).replace(/^'/, '').split(' ')[0],
         role: ROLES.indexOf(r[4]) >= 0 ? r[4] : 'party',
         guests: 1,
-        song: String(r[8] || '').replace(/^'/, '').trim()
+        song: String(r[8] || '').replace(/^'/, '').trim(),
+        youtube: youtube_(r[9])
       };
     });
   return json_({ ok: true, rows: rows });

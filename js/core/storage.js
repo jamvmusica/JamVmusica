@@ -1,4 +1,5 @@
 import { mergeConfig } from './config-schema.js';
+import { youtubeUrl } from './rsvp.js';
 
 const CONFIG_KEY = 'jamusica_config_v2';
 const RSVP_PREFIX = 'jamusica_rsvp_';
@@ -61,7 +62,8 @@ const slimRsvp = (person) => ({
   roles: person.roles,
   role: person.role,
   guests: 1,
-  song: String(person.song ?? person.note ?? '').trim().slice(0, 120)
+  song: String(person.song ?? person.note ?? '').trim().slice(0, 120),
+  youtube: youtubeUrl(person.youtube)
 });
 
 /**

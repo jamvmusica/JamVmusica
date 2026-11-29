@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  sanitizeText, normalizePhone, isValidPhone, clampGuests, validateRsvp,
+  sanitizeText, normalizePhone, isValidPhone, clampGuests, validateRsvp, youtubeUrl,
   rsvpSerial, totalPrice, buildShareText
 } from '../js/core/rsvp.js';
 import { findRole, ROLE_IDS, normalizeRoles, rolesOf, toggleRole, roleLabels } from '../js/core/roles.js';
@@ -28,6 +28,20 @@ test('clampGuests keeps 1..4', () => {
   assert.equal(clampGuests('x'), 1);
 });
 
+test('youtubeUrl keeps a watch link and drops anything else', () => {
+  assert.equal(youtubeUrl(''), '');
+  assert.equal(youtubeUrl('https://youtu.be/dQw4w9WgXcQ?t=12'), 'https://youtu.be/dQw4w9WgXcQ');
+  assert.equal(youtubeUrl('www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.equal(youtubeUrl('https://www.youtube.com/shorts/dQw4w9WgXcQ'), 'https://www.youtube.com/shorts/dQw4w9WgXcQ');
+  assert.equal(youtubeUrl('javascript:alert(1)'), '');
+  assert.equal(youtubeUrl('https://evil.youtube.com.attacker.test/watch?v=dQw4w9WgXcQ'), '');
+  const bad = validateRsvp({ name: 'עומר לוי', role: 'drums', youtube: 'https://vimeo.com/1' });
+  assert.equal(bad.ok, false);
+  assert.equal(bad.errors.youtube, 'הקישור צריך להיות מיוטיוב');
+  const linkOnly = validateRsvp({ name: 'עומר לוי', role: 'drums', youtube: 'https://youtu.be/dQw4w9WgXcQ' });
+  assert.equal(linkOnly.errors.note, 'כתבו גם את שם השיר');
+});
+
 test('validateRsvp reports field errors', () => {
   const bad = validateRsvp({ name: ' א ', role: 'kazoo', phone: '12' });
   assert.equal(bad.ok, false);
@@ -35,7 +49,7 @@ test('validateRsvp reports field errors', () => {
 
   const good = validateRsvp({ name: 'עומר לוי', role: 'drums', guests: 2, phone: '050-1234567', note: ' Superstition ' });
   assert.equal(good.ok, true);
-  assert.deepEqual(good.value, { name: 'עומר לוי', roles: ['drums'], role: 'drums', guests: 2, phone: '0501234567', note: 'Superstition' });
+  assert.deepEqual(good.value, { name: 'עומר לוי', roles: ['drums'], role: 'drums', guests: 2, phone: '0501234567', note: 'Superstition', youtube: '' });
 });
 
 test('validateRsvp accepts several instruments for one person', () => {
