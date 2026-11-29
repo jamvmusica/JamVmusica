@@ -99,7 +99,8 @@ function doGet(e) {
       return {
         name: SHOW_FULL_NAMES ? String(r[3]).replace(/^'/, '').trim() : String(r[3]).replace(/^'/, '').split(' ')[0],
         role: ROLES.indexOf(r[4]) >= 0 ? r[4] : 'party',
-        guests: Number(r[5]) || 1
+        guests: 1,
+        song: String(r[8] || '').replace(/^'/, '').trim()
       };
     });
   return json_({ ok: true, rows: rows });

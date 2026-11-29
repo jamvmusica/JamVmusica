@@ -3,6 +3,7 @@ import { summarizeLineup, mergePeople } from '../core/lineup.js';
 import { loadOwnRsvp, loadRoster } from '../core/storage.js';
 import { el } from './dom.js';
 import { updateInstrumentCounts } from './instruments.js';
+import { renderSongs } from './songs.js';
 
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_NAMES = 8;
@@ -105,6 +106,7 @@ export async function refreshLineup(config, gsap) {
   const rolesOf = document.getElementById('statRolesOf');
   if (rolesOf) rolesOf.textContent = `/${instruments}`;
   updateInstrumentCounts(summary.byRole);
+  renderSongs(rows, config.featuredEvent);
 
   const note = document.getElementById('lineupNote');
   if (note) {

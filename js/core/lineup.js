@@ -79,6 +79,8 @@ export function withOwnRsvp(rows, own) {
   if (!own?.name) return list;
   const roles = lineupRoles(own);
   const mine = { roles, role: roles[0], guests: own.guests };
+  const song = sanitizeText(own.song ?? own.note, 120);
+  if (song) mine.song = song;
   // the sheet may already hold this RSVP (same person, maybe with older roles) — never count twice
   const exists = list.some((row) => sameName(row?.name, own.name));
   return exists
@@ -96,12 +98,28 @@ export function isSamePerson(name, other) {
 }
 
 /**
- * Remote rows first, then each local confirmation: a new person is added,
- * the same person updates their own row, and nobody else is replaced.
- * @param {unknown} remote
- * @param {unknown} locals
- * @returns {unknown[]}
+ * Songs people asked to play, grouped by title, with everyone who asked.
+ * A row may call the song `song` (from the sheet) or `note` (from this device).
+ * @param {unknown} rows
+ * @returns {{ title: string, people: { name: string, role: string }[] }[]}
  */
+export function collectSongs(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const map = new Map();
+  list.forEach((row) => {
+    const title = sanitizeText(row?.song ?? row?.note, 120);
+    const name = displayName(row?.name);
+    if (!title || !name) return;
+    const key = title.toLowerCase();
+    const entry = map.get(key) ?? { title, people: [] };
+    if (!entry.people.some((person) => sameName(person.name, name))) {
+      entry.people.push({ name, role: lineupRoles(row)[0] ?? '' });
+    }
+    map.set(key, entry);
+  });
+  return [...map.values()];
+}
+
 export function mergePeople(remote, locals) {
   const base = Array.isArray(remote) ? remote : [];
   return (Array.isArray(locals) ? locals : []).reduce((rows, person) => withOwnRsvp(rows, person), base);

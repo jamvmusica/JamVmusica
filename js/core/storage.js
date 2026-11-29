@@ -60,7 +60,8 @@ const slimRsvp = (person) => ({
   name: person.name,
   roles: person.roles,
   role: person.role,
-  guests: person.guests
+  guests: 1,
+  song: String(person.song ?? person.note ?? '').trim().slice(0, 120)
 });
 
 /**

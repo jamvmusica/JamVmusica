@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeLineup, firstName, displayName, withOwnRsvp, isSamePerson, mergePeople } from '../js/core/lineup.js';
+import { summarizeLineup, firstName, displayName, withOwnRsvp, isSamePerson, mergePeople, collectSongs } from '../js/core/lineup.js';
 import {
   sanitizeConfig, mergeConfig, configToSource, sanitizeHttpsUrl, sanitizeAssetPath
 } from '../js/core/config-schema.js';
@@ -74,6 +74,22 @@ test('an RSVP saved on this device before several instruments were allowed still
   assert.deepEqual(s.byRole.drums.names, ['איתי לוי']);
   assert.equal(isSamePerson(' איתי  לוי ', 'איתי לוי'), true);
   assert.equal(isSamePerson('', ''), false);
+});
+
+test('collectSongs groups the same title and keeps who asked', () => {
+  const songs = collectSongs([
+    { name: 'איתי לוי', role: 'winds', song: 'Superstition' },
+    { name: 'נועה', role: 'vocals', note: 'superstition' },
+    { name: 'עומר', role: 'guitar', song: '  ' },
+    { name: 'דנה', roles: ['keys'], note: 'Redbone' }
+  ]);
+  assert.equal(songs.length, 2);
+  assert.equal(songs[0].title, 'Superstition');
+  assert.deepEqual(songs[0].people.map((person) => person.name), ['איתי לוי', 'נועה']);
+  assert.equal(songs[0].people[0].role, 'winds');
+  assert.equal(songs[1].title, 'Redbone');
+  const kept = withOwnRsvp([{ name: 'איתי לוי', role: 'winds', song: 'Superstition' }], { name: 'איתי לוי', role: 'winds', guests: 1, note: 'Redbone' });
+  assert.equal(kept[0].song, 'Redbone');
 });
 
 test('url and asset sanitizers', () => {

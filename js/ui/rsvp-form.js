@@ -1,5 +1,5 @@
 import { ROLES, findRole } from '../core/roles.js';
-import { validateRsvp, rsvpSerial, totalPrice, clampGuests, buildShareText } from '../core/rsvp.js';
+import { validateRsvp, rsvpSerial, totalPrice, buildShareText } from '../core/rsvp.js';
 import { formatDisplayDate } from '../core/dates.js';
 import { loadOwnRsvp, saveOwnRsvp } from '../core/storage.js';
 import { strum, crowdCheer, blip } from '../audio/instruments.js';
@@ -39,8 +39,8 @@ async function postRsvp(url, payload) {
 }
 
 const STATUS_TEXT = Object.freeze({
-  sent: (name) => `יש! ${name}, האישור נשלח למארגנים והכרטיס שלך מוכן.`,
-  local: (name) => `${name}, הכרטיס שלך מוכן! האישור נשמר במכשיר — שלחו אותו גם בוואטסאפ למארגנים.`,
+  sent: (name) => `יש! ${name}, האישור נשלח. אם כתבתם שיר, הוא נכנס לרשימת הערב.`,
+  local: (name) => `${name}, האישור נשמר במכשיר. שלחו אותו גם בוואטסאפ למארגנים.`,
   failed: () => 'השליחה למארגנים נכשלה. בדקו חיבור לאינטרנט ונסו שוב.'
 });
 
@@ -52,12 +52,11 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   const nameInput = document.getElementById('rsvpName');
   const phoneInput = document.getElementById('rsvpPhone');
   const noteInput = document.getElementById('rsvpNote');
-  const guestsOut = document.getElementById('rsvpGuests');
   const chips = document.getElementById('roleChips');
   const status = document.getElementById('rsvpStatus');
   const submitBtn = document.getElementById('rsvpSubmit');
   const passCard = document.getElementById('passCard');
-  let state = { role: '', guests: 1 };
+  let state = { role: '' };
   let busy = false;
 
   const passData = () => {
@@ -67,7 +66,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
     return {
       name,
       roleLabel: findRole(state.role)?.label ?? '',
-      guests: state.guests,
+      guests: 1,
       total: 0,
       eventTitle: event.title,
       dateLabel: formatDisplayDate(event.isoDate),
@@ -77,7 +76,6 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   };
 
   const sync = () => {
-    guestsOut.textContent = String(state.guests);
     chips.querySelectorAll('[role="radio"]').forEach((chip) => {
       const on = chip.getAttribute('data-role') === state.role;
       chip.setAttribute('aria-checked', String(on));
@@ -113,10 +111,6 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
     chips.querySelector(`[data-role="${next}"]`)?.focus();
   });
 
-  form.querySelectorAll('[data-step]').forEach((btn) => btn.addEventListener('click', () => {
-    state = { ...state, guests: clampGuests(state.guests + Number(btn.getAttribute('data-step'))) };
-    sync();
-  }));
   nameInput.addEventListener('input', () => { setError('name', ''); sync(); });
   phoneInput.addEventListener('input', () => setError('phone', ''));
 
@@ -131,7 +125,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
     if (busy) return;
     const cfg = getConfig();
     if (eventIsPast(cfg.featuredEvent)) { toast('האירוע כבר חלף — נתראה בג׳אם הבא!'); return; }
-    const result = validateRsvp({ name: nameInput.value, role: state.role, guests: state.guests, phone: phoneInput.value, note: noteInput.value });
+    const result = validateRsvp({ name: nameInput.value, role: state.role, guests: 1, phone: phoneInput.value, note: noteInput.value });
     ['name', 'role', 'phone'].forEach((f) => setError(f, result.errors[f] ?? ''));
     if (!result.ok) {
       (result.errors.name ? nameInput : result.errors.phone ? phoneInput : chips.querySelector('[role="radio"]'))?.focus();
@@ -179,7 +173,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   document.getElementById('passIcs')?.addEventListener('click', () => downloadIcs(getConfig().featuredEvent));
   document.getElementById('passShare')?.addEventListener('click', () => {
     const cfg = getConfig();
-    const result = validateRsvp({ name: nameInput.value || 'חבר/ה', role: state.role || 'party', guests: state.guests });
+    const result = validateRsvp({ name: nameInput.value || 'חבר/ה', role: state.role || 'party', guests: 1, note: noteInput.value });
     const text = buildShareText({
       rsvp: result.value,
       event: cfg.featuredEvent,
@@ -194,8 +188,8 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   if (own?.name) {
     nameInput.value = own.name;
     phoneInput.value = own.phone ?? '';
-    noteInput.value = own.note ?? '';
-    state = { role: findRole(own.role) ? own.role : '', guests: clampGuests(own.guests) };
+    noteInput.value = own.note ?? own.song ?? '';
+    state = { role: findRole(own.role) ? own.role : '' };
     status.textContent = 'כבר אישרת הגעה מהמכשיר הזה ✓ אפשר לעדכן ולשלוח שוב.';
     document.getElementById('passActions')?.classList.add('is-ready');
   }

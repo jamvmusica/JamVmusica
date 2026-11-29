@@ -72,6 +72,7 @@
         <a href="#studio">האולפן</a>
         <a href="#instruments">הכלים</a>
         <a href="#lineup">הלהקה</a>
+        <a href="#songs">השירים</a>
         <a href="#jams">ג׳אמים</a>
       </nav>
       <div class="nav__actions">
@@ -275,13 +276,35 @@
       <p class="lineup__note muted small" id="lineupNote"></p>
     </section>
 
-    <!-- ============ 7. RSVP + VIP PASS ============ -->
+    <!-- ============ 7. SETLIST ============ -->
+    <section class="setlist" id="songs" aria-labelledby="songsTitle">
+      <div class="container">
+        <header class="setlist__head" data-reveal>
+          <p class="eyebrow">הסט של הערב</p>
+          <h2 class="h2" id="songsTitle">השירים שרוצים לנגן.</h2>
+        </header>
+        <article class="ticket is-empty" id="songTicket">
+          <div class="ticket__stub" aria-hidden="true">
+            <p class="ticket__mark" dir="ltr">SETLIST</p>
+            <p class="ticket__when" id="songWhen" dir="ltr">06.12</p>
+          </div>
+          <div class="ticket__main">
+            <p class="ticket__top"><span>ג׳אםוזיקה</span><span>06.12 · אולפני ג׳וי</span></p>
+            <div class="ticket__window">
+              <ol class="ticket__roll" id="songRoll"></ol>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 8. RSVP ============ -->
     <section class="rsvp" id="rsvp" aria-labelledby="rsvpTitle">
       <div class="container rsvp__layout">
         <form class="rsvp__form" id="rsvpForm" novalidate data-reveal>
           <p class="eyebrow">אישור הגעה</p>
           <h2 class="h2" id="rsvpTitle">שמרו לי מקום.</h2>
-          <p class="muted">שלושה פרטים, וכרטיס ה־VIP שלכם מונפק.</p>
+          <p class="muted">שם, כלי, ואם בא לכם — שיר לערב.</p>
 
           <div class="field">
             <label for="rsvpName">שם מלא</label>
@@ -295,20 +318,10 @@
             <p class="field__error" id="err-role" aria-live="polite"></p>
           </fieldset>
 
-          <div class="field-row">
-            <div class="field">
-              <span class="label" id="guestsLabel">כמה אתם?</span>
-              <div class="stepper" role="group" aria-labelledby="guestsLabel" dir="ltr">
-                <button type="button" data-step="-1" aria-label="פחות">−</button>
-                <output id="rsvpGuests" aria-live="polite">1</output>
-                <button type="button" data-step="1" aria-label="יותר">+</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="rsvpPhone">טלפון <span class="muted">(לא חובה)</span></label>
-              <input id="rsvpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="050-0000000" aria-describedby="err-phone">
-              <p class="field__error" id="err-phone" aria-live="polite"></p>
-            </div>
+          <div class="field">
+            <label for="rsvpPhone">טלפון <span class="muted">(לא חובה)</span></label>
+            <input id="rsvpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="050-0000000" aria-describedby="err-phone">
+            <p class="field__error" id="err-phone" aria-live="polite"></p>
           </div>
 
           <div class="field">
@@ -316,7 +329,7 @@
             <input id="rsvpNote" name="note" type="text" maxlength="120" placeholder="למשל: Superstition">
           </div>
 
-          <button class="btn btn--primary btn--xl" type="submit" id="rsvpSubmit">אישור והנפקת כרטיס</button>
+          <button class="btn btn--primary btn--xl" type="submit" id="rsvpSubmit">אישור הגעה</button>
           <p class="form__status" id="rsvpStatus" role="status" aria-live="polite"></p>
         </form>
 
@@ -337,7 +350,7 @@
             </div>
           </div>
           <div class="pass__actions" id="passActions">
-            <button class="btn btn--ghost" id="passPng" type="button">הורדת כרטיס</button>
+            <button class="btn btn--ghost" id="passPng" type="button">שמירת האישור</button>
             <button class="btn btn--ghost" id="passShare" type="button">שליחה בוואטסאפ</button>
             <button class="btn btn--ghost" id="passIcs" type="button">ליומן</button>
           </div>

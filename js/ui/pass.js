@@ -25,7 +25,7 @@ function barcodeBars(serial) {
 export function updatePass(data) {
   setText('passName', data.name || 'השם שלך כאן');
   setText('passRole', data.roleLabel || 'בחרו כלי');
-  setText('passGuests', `${data.guests} ${data.guests === 1 ? 'PASS' : 'PASSES'}${data.total > 0 ? ` · ₪${data.total}` : ''}`);
+  setText('passGuests', '');
   setText('passEvent', data.eventTitle);
   setText('passDate', data.dateLabel);
   setText('passSerial', data.serial);
@@ -121,7 +121,7 @@ export async function downloadPassPng(data) {
     text(`${data.dateLabel} · ${data.venue}`, 290, '500 30px Heebo, sans-serif', 'rgba(245,245,247,0.75)');
     text('אורח/ת', 760, '500 30px Heebo, sans-serif', 'rgba(245,245,247,0.6)');
     text(data.name, 860, '900 110px Heebo, sans-serif', '#f5f5f7');
-    text(`${data.roleLabel} · ${data.guests > 1 ? `${data.guests} כרטיסים` : 'כרטיס אחד'}${data.total > 0 ? ` · ₪${data.total}` : ''}`, 940, '700 38px Heebo, sans-serif', '#ff4d6d');
+    text(data.roleLabel || '', 940, '700 38px Heebo, sans-serif', '#ff4d6d');
 
     ctx.direction = 'ltr';
     ctx.textAlign = 'left';
