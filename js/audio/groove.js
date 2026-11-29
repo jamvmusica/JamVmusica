@@ -34,7 +34,8 @@ const PUMPED = ['bass', 'keys', 'guitar', 'vox', 'lead'];
 export const SCENES = Object.freeze({
   silent: { drums: 0, perc: 0, bass: 0, keys: 0, guitar: 0, vox: 0, lead: 0, filter: 18000 },
   loader: { drums: 0, perc: 0.5, bass: 0, keys: 0.8, guitar: 0, vox: 0.6, lead: 0, filter: 1400 },
-  hero: { drums: 1, perc: 0.7, bass: 1, keys: 0.75, guitar: 0.35, vox: 0.35, lead: 0, filter: 18000 },
+  hero: { drums: 1.05, perc: 0.9, bass: 1, keys: 0.95, guitar: 0.9, vox: 0.62, lead: 1, filter: 18000 },
+  jam: { drums: 1.05, perc: 0.9, bass: 1, keys: 0.95, guitar: 0.9, vox: 0.62, lead: 1, filter: 18000 },
   manifesto: { drums: 0.55, perc: 0.5, bass: 0.9, keys: 1, guitar: 0, vox: 0.9, lead: 0, filter: 5200 },
   snare: { drums: 1.15, perc: 0.9, bass: 0.55, keys: 0.3, guitar: 0, vox: 0, lead: 0, filter: 18000 },
   event: { drums: 1, perc: 0.8, bass: 1, keys: 0.8, guitar: 0.7, vox: 0.6, lead: 0.9, filter: 18000 },
@@ -139,28 +140,66 @@ function playBuffer(buffer, dest, t, vel) {
   src.start(t);
 }
 
+function synthLead(freq, t, steps, vel = 1) {
+  const ctx = g.ctx;
+  const dur = Math.max(STEP * steps * 0.92, 0.05);
+  const osc = ctx.createOscillator();
+  const bright = ctx.createOscillator();
+  osc.type = 'square';
+  bright.type = 'sawtooth';
+  osc.frequency.setValueAtTime(freq, t);
+  bright.frequency.setValueAtTime(freq, t);
+  bright.detune.setValueAtTime(7, t);
+  const mix = ctx.createGain();
+  mix.gain.value = 0.4;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.Q.setValueAtTime(7, t);
+  lp.frequency.setValueAtTime(700, t);
+  lp.frequency.exponentialRampToValueAtTime(4400, t + 0.03);
+  lp.frequency.exponentialRampToValueAtTime(1500, t + dur);
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(0.22 * vel, t + 0.012);
+  amp.gain.exponentialRampToValueAtTime(0.1 * vel, t + dur * 0.6);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(lp);
+  bright.connect(mix);
+  mix.connect(lp);
+  lp.connect(amp);
+  amp.connect(g.stems.lead);
+  osc.start(t);
+  bright.start(t);
+  const end = t + dur + 0.03;
+  osc.stop(end);
+  bright.stop(end);
+}
+
 function schedule(s64, t) {
   const bar = Math.floor(s64 / 16);
   const s = s64 % 16;
   const chord = CHORDS[bar];
-  const fill = bar === 3 && loop % 2 === 1 && s >= 13;
+  const fill = bar === 3 && s >= 12;
 
-  // drums
+  // drums: four on the floor, a pushed kick, and a fill into every repeat
   if (s % 4 === 0) {
     hit('kick', 'drums', t, 1);
     g.pump.gain.cancelScheduledValues(t);
-    g.pump.gain.setValueAtTime(0.5, t);
-    g.pump.gain.linearRampToValueAtTime(1, t + 0.2);
+    g.pump.gain.setValueAtTime(0.74, t);
+    g.pump.gain.linearRampToValueAtTime(1, t + 0.16);
   }
-  if (s === 4 || s === 12) { hit('snare', 'drums', t, 0.75, 0.25); hit('clap', 'drums', t, 0.7, 0.35); }
-  if (fill) hit('snare', 'drums', t, 0.35 + (s - 13) * 0.22, 0.2);
-  else if ((s === 7 && bar % 2 === 1) || (s === 15 && bar === 1)) hit('snare', 'drums', t, 0.18);
-  if (s % 4 === 2) hit('hatOpen', 'drums', t, 0.5);
-  else hit('hatClosed', 'drums', t, s % 2 ? 0.28 : 0.16);
-  if (s === 0 && bar === 0 && loop % 4 === 0) hit('crash', 'drums', t, 0.42, 0.3);
-  // percussion
-  hit('shaker', 'perc', t, s % 4 === 2 ? 0.32 : 0.16);
-  if (s === 10 && bar % 2 === 0) hit('rim', 'perc', t, 0.4);
+  if (s === 10) hit('kick', 'drums', t, 0.62);
+  if (s === 4 || s === 12) { hit('snare', 'drums', t, 0.85, 0.22); hit('clap', 'drums', t, 0.8, 0.3); }
+  if (fill) hit('snare', 'drums', t, 0.28 + (s - 12) * 0.2, 0.18);
+  else if (s === 7 && bar % 2 === 1) hit('snare', 'drums', t, 0.16);
+  if (s % 4 === 2) hit('hatOpen', 'drums', t, bar === 3 ? 0.62 : 0.48);
+  else if (s % 2 === 0) hit('hatClosed', 'drums', t, 0.2);
+  if (bar % 2 === 1 && s >= 14) hit('hatClosed', 'drums', t, 0.28);
+  if (s === 0 && bar === 0 && loop % 2 === 0) hit('crash', 'drums', t, 0.55, 0.28);
+  // percussion: offbeats only, so the groove moves without a constant hiss
+  if (s % 2 === 1) hit('shaker', 'perc', t, s % 4 === 3 ? 0.24 : 0.12);
+  if (bar % 2 === 1 && (s === 6 || s === 14)) hit('rim', 'perc', t, 0.42);
+  if (bar === 2 && s === 14) hit('clap', 'perc', t, 0.4, 0.2);
 
   // bass: disco octaves + ghost notes + chromatic approach into the next bar
   const [lo, hi] = chord.bass;
@@ -169,25 +208,27 @@ function schedule(s64, t) {
   if (s === 15) bass(g.ctx, g.stems.bass, midi(CHORDS[(bar + 1) % 4].bass[0] - 1), t, STEP * 0.9, 0.6);
 
   // keys: a soft pad hit on the one + syncopated stabs
-  const K = { 0: [0.45, 6], 6: [0.8, 1.6], 10: [0.9, 1.6], 14: [bar % 2 ? 0.6 : 0, 1.4] };
+  const K = { 0: [0.6, 8], 6: [1, 2], 10: [1, 2], 14: [0.8, 1.6] };
   if (K[s] && K[s][0]) {
     chord.keys.forEach((m) => {
       ePiano(g.ctx, g.stems.keys, midi(m), t, STEP * K[s][1], K[s][0]);
     });
   }
 
-  // guitar: Nile-style chicken scratch — muted 16ths, open stabs on the offbeats
-  if (s % 4 === 2) playBuffer(g.guitar.stabs[bar], g.stems.guitar, t, 0.95);
-  else playBuffer(g.guitar.mute, g.stems.guitar, t, s % 2 ? 0.55 : 0.32);
+  // guitar: open stabs on the offbeats, a mute only on the backbeat — not every 16th
+  if (s % 4 === 2) playBuffer(g.guitar.stabs[bar], g.stems.guitar, t, 1);
+  else if (s === 4 || s === 12) playBuffer(g.guitar.mute, g.stems.guitar, t, 0.4);
 
   // vocal "ooh" pad, one chord per bar
   if (s === 0) voxPad(g.ctx, g.stems.vox, chord.vox.map(midi), t, STEP * 15);
 
-  // sax hook (real samples) with a dotted-8th echo
+  // hook: a synth line that is always there, with the sax on top once its samples arrive.
+  // every other loop the last two bars answer an octave up.
+  const lift = loop % 2 === 1 && bar >= 2 ? 12 : 0;
   HOOK.filter(([b, st]) => b === bar && st === s).forEach(([, , m, len]) => {
-    const buffer = g.sax[SAX_FILES[m]];
-    if (!buffer) return;
-    sax(g.ctx, g.stems.lead, buffer, t, STEP * len, 0.9);
+    const buffer = lift ? null : g.sax[SAX_FILES[m]];
+    synthLead(midi(m + lift), t, len, buffer ? 0.4 : 1);
+    if (buffer) sax(g.ctx, g.stems.lead, buffer, t, STEP * len, 0.85);
   });
 }
 

@@ -1,4 +1,4 @@
-import { stopGroove, setScene, setStems, grooveLevel, accent, isGrooveRunning, SCENES } from '../audio/groove.js';
+import { startGroove, stopGroove, setScene, setStems, grooveLevel, accent, isGrooveRunning, SCENES } from '../audio/groove.js';
 import { setSound, isSoundOn } from '../audio/engine.js';
 
 /*
@@ -10,7 +10,7 @@ const SECTION_SCENES = [
   ['stage', 'lineup'], ['studio', 'studio'], ['rsvp', 'rsvp'], ['jams', 'lineup'], ['finale', 'finale'],
 ];
 const ROLE_STEM = { drums: 'drums', bass: 'bass', keys: 'keys', guitar: 'guitar', vocals: 'vox', winds: 'lead', party: 'perc' };
-let current = 'hero';
+let current = 'jam';
 let soloTimer = 0;
 
 /** Crossfade the mix as sections scroll into view. */
@@ -57,7 +57,11 @@ export function startLevelMeter() {
  */
 export async function toggleSoundtrack(on) {
   setSound(on);
-  stopGroove(); // the looping band was tiresome; sound now only plays the instrument you tap
+  if (!on) {
+    stopGroove();
+    return isSoundOn();
+  }
+  await startGroove('jam');
   return isSoundOn();
 }
 
