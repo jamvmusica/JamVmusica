@@ -77,6 +77,18 @@ export function youtubeUrl(value) {
 }
 
 /**
+ * The video id inside a YouTube link (for a cover image), or '' for playlists / anything else.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function youtubeId(value) {
+  const url = youtubeUrl(value);
+  if (!url) return '';
+  const short = url.match(/youtu\.be\/([\w-]{6,20})$/) || url.match(/youtube\.com\/(?:shorts|embed|live)\/([\w-]{6,20})$/) || url.match(/[?&]v=([\w-]{6,20})$/);
+  return short ? short[1] : '';
+}
+
+/**
  * @param {unknown} value
  * @returns {number} integer clamped to the allowed guests range
  */

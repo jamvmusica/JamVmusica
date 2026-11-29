@@ -239,14 +239,12 @@ a { color: inherit; }
   transform: scale(calc(1 + var(--taps, 0) * 0.06));
   transition: transform 0.25s var(--ease);
 }
-.nav__links { display: none; gap: 0.3rem; }
-.nav__links a { padding: 0.45rem 0.85rem; border-radius: 999px; color: var(--fg-2); font-size: 0.92rem; font-weight: 500; text-decoration: none; transition: color 0.3s, background-color 0.3s; }
-.nav__links a:hover, .nav__links a.is-active { color: var(--fg); background: var(--surface-2); }
-.nav__actions { display: flex; align-items: center; gap: 0.5rem; }
+.nav__chapter { display: flex; align-items: baseline; gap: 0.55rem; margin: 0; color: var(--fg-2); font-size: 0.92rem; font-weight: 700; transition: opacity 0.35s, transform 0.5s var(--ease); }
+.nav__chapter.is-swap { opacity: 0; transform: translateY(6px); }
+.nav__chapter-num { color: var(--amber); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; }
 .nav__sound { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); }
 .nav__progress { position: absolute; inset: auto 0 -1px; height: 2px; }
 .nav__progress span { display: block; height: 100%; background: var(--grad); transform: scaleX(0); transform-origin: right; }
-@media (min-width: 1120px) { .nav__links { display: flex; } }
 
 /* ---------- toast ---------- */
 .toast {

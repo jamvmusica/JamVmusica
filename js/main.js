@@ -9,18 +9,17 @@ import { $, $$, prefersReducedMotion, splitChars } from './ui/dom.js';
 import { runLoader, exitLoader } from './ui/loader.js';
 import { initNav } from './ui/nav.js';
 import { renderEventPanel, bindEventPanel } from './ui/event-panel.js';
-import { renderInstruments } from './ui/instruments.js';
-import { refreshLineup, getLineupSummary } from './ui/lineup.js';
+import { refreshLineup, getLineupSummary, getRows, onLineupRendered, addSessionSignup } from './ui/lineup.js';
 import { initRsvpForm } from './ui/rsvp-form.js';
 import { initPassTilt } from './ui/pass.js';
 import { renderJams, bindJams } from './ui/jams.js';
 import { initAdmin } from './ui/admin.js';
 import { renderCredits } from './ui/credits.js';
 import { runEntrance } from './ui/entrance.js';
-import { bindSceneMixer, startBeatVisuals, toggleSoundtrack, snareAccent, guitarAccent, celebrateRole } from './ui/soundtrack.js';
-import { initSmoothScroll, bindAnchors, scrollToTarget } from './motion/smooth.js';
+import { bindSceneMixer, startBeatVisuals, snareAccent, guitarAccent, celebrateRole } from './ui/soundtrack.js';
+import { initSmoothScroll, scrollToTop } from './motion/smooth.js';
 import { initHeroShatter, buildStaticHero, HERO_IMAGES } from './motion/hero-shatter.js';
-import { initDatePortal, initManifesto, initStudioStack, initInstrumentRail, initReveals } from './motion/scenes.js';
+import { initDatePortal, initManifesto, initStudioStack, initReveals } from './motion/scenes.js';
 import { initScrollFilm } from './motion/scroll-film.js';
 import { initSnareScene } from './motion/snare-scene.js';
 import { initGuitarScene } from './motion/guitar-scene.js';
@@ -31,6 +30,10 @@ const getConfig = () => config;
 const libs = { gsap: window.gsap, ScrollTrigger: window.ScrollTrigger, Lenis: window.Lenis };
 const canAnimate = Boolean(libs.gsap && libs.ScrollTrigger) && !prefersReducedMotion();
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+// The site is a story read top to bottom: every visit starts at the opening, never mid-page.
+if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search);
 
 function renderAll() {
   renderEventPanel(config);
@@ -69,7 +72,6 @@ function initMotion() {
   initScrollFilm(libs, { section: $('#film'), canvas: $('#filmCanvas'), film: config.film });
   initGuitarScene(libs, { section: $('#guitar'), onAccent: guitarAccent });
   initStudioStack(libs, { section: $('#studio'), scene: $('.stack__scene'), layers: $$('.layer'), features: $$('.feature'), price: $('.studio__price') });
-  initInstrumentRail(libs, { section: $('#instruments'), viewport: $('.rail__viewport'), track: $('#railTrack'), progress: $('#railProgress') });
   initReveals(libs, { finaleChars: splitChars($('#finaleBig')), finaleImg: $('.finale__media img'), finale: $('#finale') });
   bindSceneMixer(ScrollTrigger);
   return hero;
@@ -83,7 +85,6 @@ async function boot() {
   initCursor($('.cursor'));
 
   renderAll();
-  renderInstruments($('#railTrack'));
   renderCredits($('#creditsList'));
   bindEventPanel(getConfig);
   bindJams();
@@ -112,18 +113,25 @@ async function boot() {
     }
   }
   const lenis = animated ? initSmoothScroll(libs) : null;
-  const scrollTo = (target) => scrollToTarget(lenis, target);
-  bindAnchors(lenis);
   lenis?.stop();
 
-  const soundBtn = $('#soundToggle');
-  initNav({ nav: $('#nav'), progress: $('#navProgress'), soundBtn, links: $$('.nav__links a'), ScrollTrigger: animated ? libs.ScrollTrigger : null, onToggleSound: toggleSoundtrack });
+  // The band and the setlist arrive from the sheet after the page is laid out: measure again,
+  // so reveals and the scenes below them line up with where things really are.
+  let remeasure = 0;
+  onLineupRendered(() => {
+    if (!animated) return;
+    clearTimeout(remeasure);
+    remeasure = window.setTimeout(() => libs.ScrollTrigger.refresh(), 120);
+  });
+
+  initNav({ nav: $('#nav'), progress: $('#navProgress') });
   const rsvp = initRsvpForm({
     getConfig,
-    scrollTo,
+    getRows,
     onSubmitted: (value) => {
-      refreshLineup(config, libs.gsap);
+      addSessionSignup(config, value, libs.gsap);
       celebrateRole(value?.role);
+      window.setTimeout(() => refreshLineup(config, libs.gsap), 4000);
     },
   });
   rsvp.refresh();
@@ -138,7 +146,7 @@ async function boot() {
       refreshLineup(config, libs.gsap);
       if (animated) libs.ScrollTrigger.refresh();
     },
-    onSingleTap: () => scrollTo(0),
+    onSingleTap: () => scrollToTop(lenis),
     lockScroll: (locked) => (locked ? lenis?.stop() : lenis?.start()),
   });
   const lineupReady = refreshLineup(config, libs.gsap);
@@ -152,12 +160,10 @@ async function boot() {
     images: [...HERO_IMAGES, 'assets/img/manifesto.jpg', 'assets/img/event.jpg', 'assets/parts/snare/shell.webp', 'assets/parts/guitar/body.webp'],
   });
   setSound(false);
-  const grooveStarting = Promise.resolve(false);
   if (hasLocalConfig()) setTimeout(() => toast('מוצגת תצוגה מקומית מפאנל הניהול (רק בדפדפן הזה) — לאיפוס: פאנל ניהול ← איפוס', 6000), 2600);
 
   window.scrollTo(0, 0);
   await Promise.race([lineupReady, wait(2500)]);
-  await grooveStarting;
   const leaving = exitLoader($('#loader'), animated ? libs.gsap : null);
   try {
     await runEntrance({
@@ -172,11 +178,9 @@ async function boot() {
     closeEntrance();
   }
   await leaving;
+  window.scrollTo(0, 0);
   lenis?.start();
   if (animated) libs.ScrollTrigger.refresh();
-  const hash = window.location.hash.slice(1);
-  const target = hash ? document.getElementById(hash) : null;
-  if (target) scrollTo(target);
 }
 
 function closeEntrance() {

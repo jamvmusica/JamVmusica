@@ -1,14 +1,13 @@
 import { ROLES } from '../core/roles.js';
 import { summarizeLineup } from '../core/lineup.js';
-import { el } from './dom.js';
-import { updateInstrumentCounts } from './instruments.js';
+import { phoneKey, nameKey } from '../core/dedupe.js';
+import { renderStage } from './instruments.js';
 import { renderSongs } from './songs.js';
 
 const FETCH_TIMEOUT_MS = 8000;
-const MAX_NAMES = 8;
 
 /**
- * GET the RSVP list from the Google Apps Script web app (names + roles; phones never leave the sheet).
+ * GET the RSVP list from the Google Apps Script web app (names, instruments, songs; phones never leave the sheet).
  * @param {string} url
  * @param {string} eventKey
  * @returns {Promise<unknown[]>}
@@ -30,82 +29,108 @@ export async function fetchRemoteLineup(url, eventKey) {
   }
 }
 
-/** One festival-poster row: the instrument, then every person on it as their own line. */
-function row(role, info, { celebrant, ownName }) {
-  const shown = info.names.slice(0, MAX_NAMES);
-  const extra = info.names.length - shown.length;
-  const names = shown.length
-    ? shown.map((name) => el('span', { class: 'poster__person' }, [
-      el('span', {
-        class: `poster__name${celebrant && name.includes(celebrant) ? ' is-star' : ''}${ownName && name.toLowerCase() === ownName ? ' is-you' : ''}`,
-        text: name,
-      }),
-      celebrant && name.includes(celebrant) ? el('span', { class: 'poster__tag', text: 'יום הולדת' }) : null,
-    ]))
-    : [el('span', { class: 'poster__name is-open', text: 'מחכה לך' })];
-  return el('li', { class: `poster__row${info.count ? ' is-filled' : ''}`, 'data-role': role.id }, [
-    el('span', { class: 'poster__img', 'aria-hidden': 'true' }, [el('img', { src: role.image, alt: '', loading: 'lazy', decoding: 'async' })]),
-    el('span', { class: 'poster__role' }, [el('span', { class: 'poster__latin', dir: 'ltr', text: role.latin }), role.label]),
-    el('span', { class: 'poster__names' }, [
-      ...names,
-      extra > 0 ? el('span', { class: 'poster__more', text: `ועוד ${extra}` }) : null,
-    ]),
-    el('span', { class: 'poster__count' }, [
-      el('span', { class: 'poster__count-num', dir: 'ltr', text: String(info.count) }),
-      info.count > 1 ? el('span', { class: 'poster__count-label', text: 'אנשים' }) : info.count === 1 ? el('span', { class: 'poster__count-label', text: 'אדם אחד' }) : null,
-    ]),
-  ]);
+let requestSeq = 0;
+let remoteRows = [];
+let sessionRows = []; // people who signed up from this page just now (until the sheet has them)
+let lastSummary = null;
+let afterRender = () => {};
+
+/** Everyone known right now: the sheet, plus sign-ups made on this page the sheet hasn't returned yet. */
+export function getRows() {
+  const names = new Set(remoteRows.map((r) => nameKey(r?.name)));
+  return [...remoteRows, ...sessionRows.filter((r) => !names.has(nameKey(r.name)))];
 }
 
-let requestSeq = 0;
-let lastSummary = null;
-
-/** Latest lineup from the sheet. Nothing saved on this phone is included. */
+/** Latest lineup summary (sheet + this session). */
 export function getLineupSummary() {
   return lastSummary ?? summarizeLineup([]);
+}
+
+/** Called after every render — the page height may have changed. */
+export function onLineupRendered(fn) {
+  afterRender = fn;
 }
 
 function animateNumber(node, value, gsap) {
   if (!node) return;
   if (!gsap) { node.textContent = String(value); return; }
   gsap.killTweensOf(node);
-  const from = Number(node.textContent) || 0;
-  const obj = { v: from };
+  const obj = { v: Number(node.textContent) || 0 };
   gsap.to(obj, { v: value, duration: 1.2, ease: 'power3.out', onUpdate: () => { node.textContent = String(Math.round(obj.v)); } });
 }
 
 /**
- * Fetch + render the band grid and stats from the sheet only.
+ * Run `paint` without moving what the visitor is looking at: when the band / setlist above the
+ * screen grow (someone signs up while you're at the form), hold the view in place. Safari has no
+ * native scroll anchoring, so we do it by hand; elsewhere the delta is already 0.
+ */
+function holdView(paint) {
+  const songs = document.getElementById('songs');
+  const ref = document.getElementById('jams');
+  const above = Boolean(songs && ref && songs.getBoundingClientRect().bottom < 0);
+  const before = above ? ref.getBoundingClientRect().top : 0;
+  const result = paint();
+  if (above) {
+    const delta = ref.getBoundingClientRect().top - before;
+    if (Math.abs(delta) > 0.5) window.scrollBy(0, delta);
+  }
+  return result;
+}
+
+function render(config, gsap) {
+  return holdView(() => paint(config, gsap));
+}
+
+function paint(config, gsap) {
+  const rows = getRows();
+  const summary = summarizeLineup(rows);
+  lastSummary = summary;
+  renderStage(summary, { celebrant: config.featuredEvent.celebrant });
+  animateNumber(document.getElementById('statPeople'), summary.people, gsap);
+  animateNumber(document.getElementById('statRoles'), summary.coveredRoles, gsap);
+  const of = document.getElementById('statRolesOf');
+  if (of) of.textContent = `/${ROLES.filter((r) => r.instrument).length}`;
+  renderSongs(rows);
+  const note = document.getElementById('lineupNote');
+  if (note) {
+    note.textContent = config.googleSheetsWebhookUrl
+      ? 'כל שם כאן הוא מישהו שאישר הגעה. בכל כלי יש מקום לכמה אנשים.'
+      : 'הרשימה תופיע כאן ברגע שהמארגנים יחברו את גיליון האישורים.';
+  }
+  afterRender();
+  return summary;
+}
+
+/**
+ * Fetch from the sheet and render the band, the stats and the setlist.
  * @param {any} config
  * @param {any} [gsap]
  */
 export async function refreshLineup(config, gsap) {
-  const eventKey = config.featuredEvent.isoDate;
   requestSeq += 1;
   const seq = requestSeq;
-  const remote = await fetchRemoteLineup(config.googleSheetsWebhookUrl, eventKey);
+  const remote = await fetchRemoteLineup(config.googleSheetsWebhookUrl, config.featuredEvent.isoDate);
   if (seq !== requestSeq) return null; // a newer refresh started meanwhile — drop this stale result
-  const rows = remote;
-  const summary = summarizeLineup(rows);
-  lastSummary = summary;
-  const playable = ROLES.filter((r) => r.instrument);
-  const instruments = playable.length;
+  remoteRows = remote;
+  return render(config, gsap);
+}
 
-  const grid = document.getElementById('lineupGrid');
-  const ctx = { celebrant: config.featuredEvent.celebrant, ownName: '' };
-  grid?.replaceChildren(...playable.map((role) => row(role, summary.byRole[role.id], ctx)));
-  animateNumber(document.getElementById('statPeople'), summary.total, gsap);
-  animateNumber(document.getElementById('statRoles'), summary.coveredRoles, gsap);
-  const rolesOf = document.getElementById('statRolesOf');
-  if (rolesOf) rolesOf.textContent = `/${instruments}`;
-  updateInstrumentCounts(summary.byRole);
-  renderSongs(rows, config.featuredEvent);
-
-  const note = document.getElementById('lineupNote');
-  if (note) {
-    note.textContent = config.googleSheetsWebhookUrl
-      ? 'בכל כלי ובשירה יש מקום לכמה אנשים. כל שם כאן הוא מישהו שאישר הגעה.'
-      : 'הרשימה המלאה תופיע כאן ברגע שהמארגנים יחברו את גיליון האישורים.';
-  }
-  return summary;
+/**
+ * Show someone who just signed up right away (and remember their phone for this visit,
+ * so the same number can't be used again before the sheet answers).
+ * @param {any} config
+ * @param {{ name: string, roles: string[], role: string, phone: string, note: string, youtube: string }} value
+ * @param {any} [gsap]
+ */
+export function addSessionSignup(config, value, gsap) {
+  sessionRows = [...sessionRows, {
+    name: value.name,
+    roles: value.roles,
+    role: value.role,
+    guests: 1,
+    song: value.note,
+    youtube: value.youtube,
+    phoneKey: phoneKey(value.phone),
+  }];
+  render(config, gsap);
 }

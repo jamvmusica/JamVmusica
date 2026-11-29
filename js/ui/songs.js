@@ -2,181 +2,212 @@ import { collectSongs } from '../core/lineup.js';
 import { findRole } from '../core/roles.js';
 import { el } from './dom.js';
 
-const whoOf = (song) => song.people.map((person) => {
-  const role = findRole(person.role);
-  const label = role?.instrument ? role.label : '';
-  return el('span', { text: label ? `${person.name} · ${label}` : person.name });
-});
-
-const face = (song, index) => {
-  const body = [
-    el('span', { class: 'card__mark', dir: 'ltr', 'aria-hidden': 'true', text: String(index + 1).padStart(2, '0') }),
-    el('span', { class: 'card__kicker', dir: 'ltr', text: 'SETLIST' }),
-    el('span', { class: 'card__title', text: song.title }),
-    el('span', { class: 'card__who' }, whoOf(song)),
-    song.youtube ? el('span', { class: 'card__play', text: 'לצפייה' }) : null
-  ];
-  return song.youtube
-    ? el('a', { class: 'card__face', href: song.youtube, target: '_blank', rel: 'noopener noreferrer' }, body)
-    : el('div', { class: 'card__face' }, body);
-};
-
-/**
- * @param {{ title: string, youtube?: string, people: { name: string, role: string }[] }} song
- * @param {number} index
+/*
+ * The evening's setlist: a deck of song sleeves you flick through sideways (with momentum),
+ * and the full numbered list beside it. Vertical swipes always belong to the page.
  */
-const card = (song, index) => el('li', { class: 'card', dataset: { tone: String(index % 3) } }, [
-  face(song, index)
-]);
+const pad = (n) => String(n + 1).padStart(2, '0');
+const playsOf = (person) => person.roles.map((id) => findRole(id)).filter((r) => r?.instrument).map((r) => r.label).join(' + ');
+const whoLine = (song) => song.people.map((p) => (playsOf(p) ? `${p.name} · ${playsOf(p)}` : p.name)).join(' · ');
+const votesText = (n) => (n > 1 ? `${n} רוצים לנגן` : '');
 
-let bound = false;
+const glyph = (song) => el('p', { class: 'sleeve__glyph', 'aria-hidden': 'true', text: song.title.trim().charAt(0) || '♪' });
 
-/** A fanned deck. Drag, sideways wheel and arrows riffle one card at a time. Vertical scroll stays with the page. */
-function bindReel(reel) {
-  if (bound || !reel) return;
-  bound = true;
-  const roll = reel.querySelector('.reel__track');
+function sleeve(song, i) {
+  // a removed or private video has no cover: fall back to the song's first letter
+  const art = song.videoId
+    ? el('img', {
+      src: `https://i.ytimg.com/vi/${song.videoId}/hqdefault.jpg`, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', referrerpolicy: 'no-referrer',
+      onerror: (e) => e.currentTarget.replaceWith(glyph(song)),
+    })
+    : glyph(song);
+  const body = [
+    el('span', { class: 'sleeve__art' }, [art, el('span', { class: 'sleeve__num', dir: 'ltr', text: pad(i) })]),
+    el('span', { class: 'sleeve__body' }, [
+      el('span', { class: 'sleeve__title', text: song.title }),
+      el('ul', { class: 'sleeve__who' }, song.people.slice(0, 3).map((p) => el('li', {}, [
+        el('b', { text: p.name }), playsOf(p) ? ` · ${playsOf(p)}` : '',
+      ]))),
+      el('span', { class: 'sleeve__meta' }, [
+        el('span', { class: 'sleeve__votes', text: votesText(song.people.length) }),
+        song.youtube ? el('span', { class: 'sleeve__play', text: 'לצפייה' }) : null,
+      ]),
+    ]),
+  ];
+  const face = song.youtube
+    ? el('a', { class: 'sleeve__face', href: song.youtube, target: '_blank', rel: 'noopener noreferrer', draggable: 'false', 'aria-label': `${song.title} — לצפייה ביוטיוב` }, body)
+    : el('div', { class: 'sleeve__face' }, body);
+  return el('li', { class: 'sleeve', dataset: { tone: String(i % 3) } }, [el('span', { class: 'sleeve__vinyl', 'aria-hidden': 'true' }), face]);
+}
+
+function track(song, i) {
+  return el('li', { class: 'track', dataset: { index: String(i) } }, [
+    el('button', { class: 'track__btn', type: 'button', 'aria-label': `${song.title} — ${whoLine(song)}` }, [
+      el('span', { class: 'track__num', dir: 'ltr', text: pad(i) }),
+      el('span', { class: 'track__main' }, [
+        el('span', { class: 'track__title', text: song.title }),
+        el('span', { class: 'track__who', text: whoLine(song) }),
+      ]),
+      el('span', { class: 'track__end' }, [
+        song.people.length > 1 ? el('span', { class: 'track__votes', dir: 'ltr', text: `×${song.people.length}` }) : null,
+      ]),
+    ]),
+    song.youtube ? el('a', { class: 'track__yt', href: song.youtube, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${song.title} ביוטיוב` }) : null,
+  ]);
+}
+
+const EMPTY = { title: 'הסט עוד ריק', people: [], youtube: '', videoId: '' };
+
+/* ---------- deck physics ---------- */
+const deck = { index: 0, count: 0, drag: null, swallowClick: false, root: null };
+
+function layout(snap) {
+  const { root } = deck;
+  if (!root) return;
+  root.classList.toggle('is-snap', snap);
+  const narrow = window.innerWidth < 700;
+  const step = narrow ? 34 : 56;
+  const sleeves = [...root.querySelectorAll('.sleeve')];
+  const cardH = sleeves[0]?.offsetHeight || 420;
+  root.style.setProperty('--card-h', `${cardH}px`);
+  sleeves.forEach((node, i) => {
+    const d = i - deck.index;
+    const gone = d < 0; // already played: slides off to the start side and fades
+    const x = gone ? -d * 120 : -d * step;
+    const y = gone ? d * -6 : Math.min(d, 4) * 10;
+    const rot = gone ? -d * 8 : -d * 4.5;
+    const scale = 1 - Math.min(Math.abs(d), 4) * 0.04;
+    const hidden = d > 4.2 || d < -1.1;
+    node.style.zIndex = String(200 - Math.round(Math.abs(d) * 10) - (gone ? 50 : 0));
+    node.style.opacity = hidden ? '0' : String(Math.max(0, 1 - Math.max(0, d - 2.5) * 0.4 - Math.max(0, -d) * 0.8));
+    node.style.pointerEvents = Math.abs(d) < 0.5 ? 'auto' : 'none';
+    node.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`;
+    node.classList.toggle('is-front', Math.abs(d) < 0.5);
+  });
+  const at = Math.round(deck.index);
+  document.querySelectorAll('#songList .track').forEach((row, i) => row.classList.toggle('is-active', i === at && deck.count > 0));
+  const many = deck.count > 1;
+  const countEl = document.getElementById('songCount');
+  if (countEl) { countEl.hidden = !many; countEl.textContent = `${at + 1} / ${deck.count}`; }
   const prev = document.getElementById('songPrev');
   const next = document.getElementById('songNext');
-  const countEl = document.getElementById('songCount');
-  const hint = document.getElementById('songHint');
-  let index = 0;
-  let drag = null;
-  let suppressClick = false;
+  if (prev) prev.disabled = !many || deck.index <= 0.05;
+  if (next) next.disabled = !many || deck.index >= deck.count - 1.05;
+}
 
-  const cards = () => [...roll.querySelectorAll('.card')];
-  const last = () => Math.max(0, cards().length - 1);
-  const clamp = (n) => Math.max(0, Math.min(last(), n));
-  const realDeck = () => {
-    const list = cards();
-    return list.length > 1 && !list[0].classList.contains('card--empty');
-  };
+const clamp = (n) => Math.max(0, Math.min(Math.max(0, deck.count - 1), n));
+/** Show song n at the front of the deck (never moves the page). */
+export function showSong(n) {
+  deck.index = clamp(Math.round(n));
+  layout(true);
+}
 
-  const layout = (snap) => {
-    reel.classList.toggle('is-snap', snap);
-    const list = cards();
-    const spread = window.innerWidth < 700 ? 46 : 74;
-    list.forEach((card, i) => {
-      const d = i - index;
-      const passed = d < 0;
-      const x = passed ? d * 150 : -d * spread;
-      const y = passed ? -d * 4 : Math.min(d, 3) * 8;
-      const rot = passed ? d * 10 : -d * 6.5;
-      const scale = 1 - Math.min(Math.abs(d), 3) * 0.035;
-      const hidden = d > 3.15 || d < -1.15;
-      card.style.zIndex = String(100 - Math.round(Math.abs(d) * 20));
-      card.style.opacity = hidden ? '0' : String(1 - Math.max(0, d - 3) * 0.35);
-      card.style.pointerEvents = hidden ? 'none' : 'auto';
-      card.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${scale})`;
-    });
-    const many = realDeck();
-    if (countEl) {
-      countEl.hidden = !many;
-      if (many) countEl.textContent = `${Math.round(index) + 1} / ${list.length}`;
-    }
-    if (hint) hint.hidden = !many;
-    if (prev) prev.disabled = !many || index <= 0.05;
-    if (next) next.disabled = !many || index >= last() - 0.05;
-  };
-  const go = (dir) => {
-    index = clamp(Math.round(index) + dir);
-    layout(true);
-  };
-
-  prev?.addEventListener('click', () => go(-1));
-  next?.addEventListener('click', () => go(1));
-  reel.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(-1); }
+function bindDeck(root) {
+  if (deck.root) return;
+  deck.root = root;
+  document.getElementById('songPrev')?.addEventListener('click', () => showSong(deck.index - 1));
+  document.getElementById('songNext')?.addEventListener('click', () => showSong(deck.index + 1));
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); showSong(deck.index + 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); showSong(deck.index - 1); }
   });
 
-  reel.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || !realDeck()) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, index, moved: false, axis: '' };
+  // finger / mouse: horizontal drags flick the deck, vertical ones are left to the page
+  root.addEventListener('pointerdown', (e) => {
+    if (deck.count < 2 || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    deck.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: deck.index, axis: '', samples: [[performance.now(), e.clientX]] };
   });
-  reel.addEventListener('pointermove', (e) => {
+  root.addEventListener('pointermove', (e) => {
+    const drag = deck.drag;
     if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
     if (!drag.axis) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (drag.axis === 'y') { drag = null; return; }
-      reel.setPointerCapture(e.pointerId);
-      reel.classList.add('is-drag');
+      if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
+      if (drag.axis === 'y') { deck.drag = null; return; }
+      root.setPointerCapture?.(e.pointerId);
+      root.classList.add('is-drag');
     }
-    drag.moved = true;
-    index = clamp(drag.index - dx / 140);
+    drag.samples = [...drag.samples.slice(-5), [performance.now(), e.clientX]];
+    const per = window.innerWidth < 700 ? 120 : 150;
+    // rubber band past the ends
+    const raw = drag.start - dx / per;
+    deck.index = raw < 0 ? raw * 0.3 : raw > deck.count - 1 ? deck.count - 1 + (raw - deck.count + 1) * 0.3 : raw;
     layout(false);
   });
-  const endDrag = (e) => {
+  const release = (e) => {
+    const drag = deck.drag;
     if (!drag || (e && e.pointerId !== drag.id)) return;
-    if (drag.moved) suppressClick = true;
-    drag = null;
-    reel.classList.remove('is-drag');
-    index = clamp(Math.round(index));
-    layout(true);
+    deck.drag = null;
+    root.classList.remove('is-drag');
+    if (drag.axis !== 'x') return;
+    deck.swallowClick = true;
+    window.setTimeout(() => { deck.swallowClick = false; }, 350); // touch drags never produce a click
+    const [t0, x0] = drag.samples[0];
+    const [t1, x1] = drag.samples[drag.samples.length - 1];
+    const velocity = (x1 - x0) / Math.max(16, t1 - t0); // px per ms
+    const fling = Math.max(-3, Math.min(3, -velocity * 2.2)); // a fast flick skips a few songs
+    showSong(deck.index + fling);
   };
-  reel.addEventListener('pointerup', endDrag);
-  reel.addEventListener('pointercancel', endDrag);
-  roll.addEventListener('click', (e) => {
-    const card = e.target instanceof Element ? e.target.closest('.card') : null;
-    if (!card) return;
-    const at = cards().indexOf(card);
-    if (suppressClick || at > index + 0.4) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!suppressClick && at > index + 0.4) {
-        index = at;
-        layout(true);
-      }
-      suppressClick = false;
-    }
-  }, true);
-
-  reel.addEventListener('wheel', (e) => {
-    if (!realDeck() || Math.abs(e.deltaY) >= Math.abs(e.deltaX) || !e.deltaX) return;
+  root.addEventListener('pointerup', release);
+  root.addEventListener('pointercancel', release);
+  // a drag must not open the song it ended on
+  root.addEventListener('click', (e) => {
+    if (!deck.swallowClick) return;
+    deck.swallowClick = false;
     e.preventDefault();
     e.stopPropagation();
-    index = clamp(index + e.deltaX / 220);
+  }, true);
+
+  // sideways trackpad / shift-wheel riffles; vertical wheel stays with the page
+  let settle = 0;
+  root.addEventListener('wheel', (e) => {
+    if (deck.count < 2 || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    deck.index = clamp(deck.index + e.deltaX / 240);
     layout(false);
-    clearTimeout(reel._snap);
-    reel._snap = setTimeout(() => {
-      index = clamp(Math.round(index));
-      layout(true);
-    }, 160);
+    clearTimeout(settle);
+    settle = window.setTimeout(() => showSong(deck.index), 140);
   }, { passive: false });
 
+  document.getElementById('songList')?.addEventListener('click', (e) => {
+    const row = e.target instanceof Element ? e.target.closest('.track') : null;
+    if (!row || (e.target instanceof Element && e.target.closest('a'))) return;
+    showSong(Number(row.dataset.index));
+  });
   window.addEventListener('resize', () => layout(false), { passive: true });
-  layout(false);
-  reel._paint = () => {
-    index = 0;
-    layout(false);
-  };
 }
 
 /**
- * Paint the horizontal setlist from RSVP rows.
+ * Paint the setlist from RSVP rows (most-wanted songs first).
  * @param {unknown[]} rows
  */
 export function renderSongs(rows) {
+  const root = document.getElementById('songDeck');
   const roll = document.getElementById('songRoll');
-  const reel = document.getElementById('songReel');
-  if (!roll || !reel) return;
-  bindReel(reel);
-
+  const list = document.getElementById('songList');
+  if (!root || !roll || !list) return;
+  bindDeck(root);
   const songs = collectSongs(rows);
-  roll.replaceChildren();
-  if (!songs.length) {
-    roll.append(el('li', { class: 'card card--empty', dataset: { tone: '0' } }, [
-      el('div', { class: 'card__face' }, [
-        el('span', { class: 'card__kicker', dir: 'ltr', text: 'SETLIST' }),
-        el('span', { class: 'card__title', text: 'עוד אין שירים' }),
-        el('span', { class: 'card__who' }, [el('span', { text: 'כתבו באישור ההגעה מה בא לכם לנגן' })])
-      ])
-    ]));
-  } else {
-    roll.append(...songs.map(card));
+  const front = songs[Math.round(deck.index)]?.title;
+  deck.count = songs.length;
+  roll.replaceChildren(...(songs.length ? songs.map(sleeve) : [sleeve(EMPTY, 0)]));
+  if (!songs.length) roll.firstElementChild?.classList.add('sleeve--empty');
+  list.replaceChildren(...(songs.length
+    ? songs.map(track)
+    : [el('li', { class: 'tracklist__empty', text: 'עוד אין שירים. בסוף העמוד, באישור ההגעה, אפשר לבקש שיר לערב.' })]));
+  const lead = document.getElementById('songLead');
+  if (lead) {
+    const people = new Set(songs.flatMap((s) => s.people.map((p) => p.name))).size;
+    lead.textContent = songs.length
+      ? `${songs.length} שירים ש־${people} אנשים ביקשו לנגן. הכי מבוקשים ראשונים.`
+      : 'השירים שאנשים מבקשים כשהם מאשרים הגעה יופיעו כאן.';
   }
-  reel._paint?.();
+  const hint = document.getElementById('songHint');
+  if (hint) hint.hidden = songs.length < 2;
+  // keep the same song in front when the list refreshes
+  const keep = songs.findIndex((s) => s.title === front);
+  deck.index = clamp(keep >= 0 ? keep : 0);
+  requestAnimationFrame(() => layout(false));
 }

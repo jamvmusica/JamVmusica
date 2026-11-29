@@ -1,0 +1,210 @@
+/* ==========================================================================
+   SETLIST — the songs people asked for: a flickable deck + the numbered list
+   (the only sideways gesture on the site; vertical swipes always scroll the page)
+   ========================================================================== */
+.setlist { padding-block: clamp(72px, 10vw, 140px) clamp(56px, 8vw, 110px); overflow-x: clip; }
+.setlist__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+.setlist__lead { max-width: 40ch; margin: 0.8rem 0 0; }
+.setlist__nav { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.3rem; }
+.setlist__count { margin-inline-end: 0.35rem; color: var(--fg-2); font-family: var(--mono); font-size: 0.85rem; font-weight: 700; }
+.reel-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+.reel-btn::before { content: ''; width: 9px; height: 9px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; }
+#songPrev::before { transform: translateX(-2px) rotate(45deg); }
+#songNext::before { transform: translateX(2px) rotate(-135deg); }
+.reel-btn:hover:not(:disabled) { background: #fff; color: #0b0b0e; border-color: #fff; }
+.reel-btn:disabled { opacity: 0.28; }
+
+.setlist__body { display: grid; gap: clamp(28px, 4vw, 56px); margin-top: clamp(20px, 3vw, 36px); }
+@media (min-width: 980px) { .setlist__body { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); align-items: center; } }
+
+/* ---------- the deck ---------- */
+.deck {
+  position: relative;
+  height: calc(var(--card-h, 420px) + 70px);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  --card-w: min(360px, 78vw);
+}
+.deck:focus-visible { box-shadow: 0 0 0 2px var(--amber); border-radius: 24px; }
+.deck.is-drag { cursor: grabbing; }
+.deck__track { position: relative; height: 100%; margin: 0; padding: 0; list-style: none; }
+.deck__hint { position: absolute; bottom: 4px; inset-inline-start: 0; margin: 0; color: var(--fg-3); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; }
+.sleeve {
+  position: absolute;
+  top: 18px;
+  inset-inline-start: 0;
+  width: var(--card-w);
+  transform-origin: 50% 120%;
+  will-change: transform, opacity;
+}
+.deck.is-snap .sleeve { transition: transform 0.75s var(--ease), opacity 0.45s ease; }
+/* cards waiting behind the front one read as the stack, not as buttons to press */
+.sleeve__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 2;
+  background: linear-gradient(90deg, rgba(8, 8, 11, 0.7), rgba(8, 8, 11, 0.45));
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.sleeve.is-front .sleeve__face::after { opacity: 0; }
+.sleeve__meta { transition: opacity 0.35s ease; }
+.sleeve:not(.is-front) .sleeve__meta { opacity: 0; }
+.sleeve__face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  color: inherit;
+  text-decoration: none;
+  background: #131318;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 60px -30px rgba(0, 0, 0, 0.95);
+}
+.sleeve__art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--art, linear-gradient(135deg, #2a1d12, #121218)); }
+.sleeve__art img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
+.sleeve__art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(19, 19, 24, 0.85)); }
+.sleeve__glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: 'Karantina', var(--font);
+  font-size: 6.5rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+.sleeve__num {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 14px;
+  z-index: 1;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.sleeve__body { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.95rem 1.15rem 1.15rem; }
+.sleeve__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: 'Karantina', var(--font);
+  font-size: clamp(2.3rem, 4.4vw, 3rem);
+  font-weight: 700;
+  line-height: 0.92;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.sleeve__who { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; color: var(--fg-2); font-size: 0.92rem; }
+.sleeve__who b { color: var(--fg); font-weight: 700; }
+.sleeve__meta { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.2rem; }
+.sleeve__votes { color: var(--amber); font-size: 0.82rem; font-weight: 800; }
+.sleeve__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.6rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0b0e;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.sleeve__play::before { content: ''; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid currentColor; }
+/* a record slides out of the sleeve at the front of the deck and spins */
+.sleeve__vinyl {
+  position: absolute;
+  top: calc(var(--card-w) * 0.5625 * 0.08);
+  inset-inline-end: 6%;
+  z-index: -1;
+  width: calc(var(--card-w) * 0.5625 * 0.84);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--label, #ffb547) 0 15%, #0b0b0e 15.5% 17%, transparent 17.5%),
+    repeating-radial-gradient(circle, #141418 0 2px, #1d1d22 2px 3px),
+    #111;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  transition: translate 0.9s var(--ease);
+}
+/* `translate` (not `transform`) so the spin turns the record in place instead of swinging the offset round */
+.sleeve.is-front .sleeve__vinyl { translate: -46% 0; animation: spin 3.2s linear infinite; }
+@keyframes spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+.sleeve[data-tone="1"] { --label: #ff4d6d; --art: linear-gradient(135deg, #2a1218, #121218); }
+.sleeve[data-tone="2"] { --label: #8b5cf6; --art: linear-gradient(135deg, #1b1430, #121218); }
+.sleeve--empty .sleeve__title { color: var(--fg-2); }
+
+/* ---------- the numbered setlist ---------- */
+.tracklist { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); counter-reset: track; }
+.track { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--line); }
+.track__btn {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.85rem 0.4rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  transition: background-color 0.3s;
+}
+.track__btn:hover, .track.is-active .track__btn { background: rgba(255, 255, 255, 0.04); }
+.track.is-active .track__btn::before { content: ''; position: absolute; inset-block: 10px; inset-inline-start: -10px; width: 3px; border-radius: 3px; background: var(--grad); }
+.track__num { color: var(--fg-3); font-family: var(--mono); font-size: 0.85rem; font-weight: 700; }
+.track.is-active .track__num { color: var(--amber); }
+.track__main { display: grid; min-width: 0; }
+.track__title { overflow: hidden; font-size: 1.12rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.track__who { overflow: hidden; color: var(--fg-2); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+.track__end { display: flex; align-items: center; gap: 0.5rem; }
+.track__votes { color: var(--amber); font-family: var(--mono); font-size: 0.8rem; font-weight: 700; }
+.track__yt {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-inline-end: 0.3rem;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  color: var(--fg);
+  transition: background 0.3s, color 0.3s;
+}
+.track__yt::before { content: ''; margin-inline-start: 3px; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid currentColor; }
+.track__yt:hover { background: #fff; color: #0b0b0e; }
+.tracklist__empty { padding: 1.2rem 0.4rem; color: var(--fg-2); }
+
+@media (max-width: 979px) {
+  .setlist__head { align-items: flex-start; flex-direction: column; }
+  .setlist__nav { align-self: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck.is-snap .sleeve, .sleeve__vinyl { transition: none; }
+  .sleeve.is-front .sleeve__vinyl { animation: none; }
+}

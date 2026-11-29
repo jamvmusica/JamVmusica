@@ -5,8 +5,8 @@
   "description": "ג׳אםוזיקה — אתר ניהול ג׳אמים של חברים (GitHub Pages, ללא build)",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/dates.test.mjs tests/rsvp.test.mjs tests/lineup-config.test.mjs tests/motion-audio.test.mjs",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include=js/core/** --test-coverage-include=js/config.js --test-coverage-include=js/motion/exploded.js tests/dates.test.mjs tests/rsvp.test.mjs tests/lineup-config.test.mjs tests/motion-audio.test.mjs",
+    "test": "node --test tests/dates.test.mjs tests/rsvp.test.mjs tests/lineup-config.test.mjs tests/motion-audio.test.mjs tests/dedupe.test.mjs",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=js/core/** --test-coverage-include=js/config.js --test-coverage-include=js/motion/exploded.js tests/dates.test.mjs tests/rsvp.test.mjs tests/lineup-config.test.mjs tests/motion-audio.test.mjs tests/dedupe.test.mjs",
     "serve": "npx --yes serve -l 5173 ."
   }
 }

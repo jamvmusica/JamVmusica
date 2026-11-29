@@ -75,7 +75,6 @@ export function renderEventPanel(config) {
   if (waze) waze.setAttribute('href', `https://waze.com/ul?q=${encodeURIComponent(event.venue)}&navigate=yes`);
 
   document.getElementById('eventTag')?.toggleAttribute('hidden', !event.tag);
-  document.getElementById('portalRsvp')?.toggleAttribute('hidden', past);
   document.getElementById('cakeBtn')?.toggleAttribute('hidden', !event.celebrant);
   document.getElementById('eventPast')?.toggleAttribute('hidden', !past);
   document.getElementById('countdown')?.toggleAttribute('hidden', past);

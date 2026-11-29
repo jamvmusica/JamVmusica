@@ -53,8 +53,8 @@ function placeSegment(node, a, b) {
   const len = Math.hypot(lp, dz);
   const theta = (Math.atan2(dy, dx) * 180) / Math.PI;
   const beta = (-Math.atan2(dz, lp) * 180) / Math.PI;
-  node.style.width = `${len.toFixed(2)}px`;
-  node.style.transform = `translate3d(${a[0].toFixed(2)}px, ${a[1].toFixed(2)}px, ${a[2].toFixed(2)}px) rotateZ(${theta.toFixed(3)}deg) rotateY(${beta.toFixed(3)}deg)`;
+  // fixed 100px box stretched by scaleX: a compositor-only change, no layout every frame
+  node.style.transform = `translate3d(${a[0].toFixed(2)}px, ${a[1].toFixed(2)}px, ${a[2].toFixed(2)}px) rotateZ(${theta.toFixed(3)}deg) rotateY(${beta.toFixed(3)}deg) scaleX(${(len / 100).toFixed(4)})`;
 }
 
 function sizeGroup(group) {

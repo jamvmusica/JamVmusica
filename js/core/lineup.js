@@ -1,5 +1,6 @@
 import { ROLE_IDS, FALLBACK_ROLE_ID, rolesOf } from './roles.js';
-import { sanitizeText, clampGuests, youtubeUrl } from './rsvp.js';
+import { sanitizeText, clampGuests, youtubeUrl, youtubeId } from './rsvp.js';
+import { nameKey } from './dedupe.js';
 
 /**
  * @param {unknown} name
@@ -99,11 +100,15 @@ export function isSamePerson(name, other) {
   return Boolean(displayName(name)) && sameName(name, other);
 }
 
+/** Same song however it was typed: case, spaces and punctuation don't matter. */
+const songKey = (title) => nameKey(title).replace(/\s+/g, ' ');
+
 /**
- * Songs people asked to play, grouped by title, with everyone who asked.
+ * The evening's setlist: songs people asked to play, grouped by title, with everyone who asked
+ * and what they play. Most-wanted first; ties keep the order people signed up in.
  * A row may call the song `song` (from the sheet) or `note` (from this device).
  * @param {unknown} rows
- * @returns {{ title: string, youtube: string, people: { name: string, role: string }[] }[]}
+ * @returns {{ title: string, youtube: string, videoId: string, people: { name: string, role: string, roles: string[] }[] }[]}
  */
 export function collectSongs(rows) {
   const list = Array.isArray(rows) ? rows : [];
@@ -112,15 +117,21 @@ export function collectSongs(rows) {
     const title = sanitizeText(row?.song ?? row?.note, 120);
     const name = displayName(row?.name);
     if (!title || !name) return;
-    const key = title.toLowerCase();
-    const entry = map.get(key) ?? { title, youtube: '', people: [] };
+    const key = songKey(title);
+    const entry = map.get(key) ?? { title, youtube: '', videoId: '', people: [], order: map.size };
     if (!entry.people.some((person) => sameName(person.name, name))) {
-      entry.people.push({ name, role: lineupRoles(row)[0] ?? '' });
+      const roles = lineupRoles(row);
+      entry.people.push({ name, role: roles[0] ?? '', roles });
     }
-    if (!entry.youtube) entry.youtube = youtubeUrl(row?.youtube);
+    if (!entry.youtube) {
+      entry.youtube = youtubeUrl(row?.youtube);
+      entry.videoId = youtubeId(row?.youtube);
+    }
     map.set(key, entry);
   });
-  return [...map.values()];
+  return [...map.values()]
+    .sort((a, b) => b.people.length - a.people.length || a.order - b.order)
+    .map(({ order, ...song }) => song);
 }
 
 export function mergePeople(remote, locals) {
