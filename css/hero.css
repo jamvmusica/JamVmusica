@@ -140,15 +140,37 @@ html:not(.motion) .cap--side { display: none; }
   color: transparent;
 }
 
-/* ---------- EVENT ZOOM (fly through the date) ---------- */
-.event-zoom { position: relative; }
-.motion .event-zoom { height: 300svh; }
-.event-zoom__pin { position: sticky; top: 0; height: var(--vh); overflow: hidden; isolation: isolate; }
-.event__zoom-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.event-zoom__pin::after { content: ''; position: absolute; inset: auto 0 0; z-index: 3; height: 28svh; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
-.event__mask {
+/* ---------- DATE PORTAL: 06.12 is a window, and the party is inside it ---------- */
+.portal { position: relative; background: #000; }
+.motion .portal { height: 540svh; }
+.portal__pin {
+  position: sticky;
+  top: 0;
+  height: var(--vh);
+  overflow: hidden;
+  isolation: isolate;
+  background: #000;
+}
+.portal__stage { position: absolute; inset: -6%; z-index: 0; }
+.portal__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portal__bloom {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 46%;
+  width: min(46vw, 520px);
+  height: min(46vw, 520px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 186, 92, 0.95) 0%, rgba(255, 78, 98, 0.38) 38%, transparent 70%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.portal__mask {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
   background: #000;
@@ -156,8 +178,93 @@ html:not(.motion) .cap--side { display: none; }
   mix-blend-mode: multiply;
   will-change: transform;
 }
-.event__mask-text { font-size: clamp(5rem, 30vw, 36rem); font-weight: 900; line-height: 0.8; letter-spacing: -0.06em; white-space: nowrap; }
-.event__zoom-eyebrow { position: absolute; inset-inline: 0; bottom: 9svh; z-index: 2; margin: 0; text-align: center; color: var(--fg); }
+.portal__date {
+  font-family: 'Karantina', 'Heebo', sans-serif;
+  font-weight: 700;
+  font-size: clamp(8rem, 34vw, 26rem);
+  line-height: 0.68;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.portal__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, transparent 30%, rgba(7, 7, 10, 0.35) 62%, var(--bg) 100%);
+  pointer-events: none;
+  opacity: 0;
+}
+.portal__mark {
+  position: absolute;
+  top: calc(var(--nav-h) + 2.2svh);
+  inset-inline: 0;
+  z-index: 5;
+  margin: 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.78);
+}
+.portal__party {
+  position: absolute;
+  z-index: 4;
+  inset-inline-start: var(--gutter);
+  bottom: clamp(7svh, 10svh, 13svh);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(640px, calc(100vw - 2 * var(--gutter)));
+  opacity: 0;
+  pointer-events: none;
+}
+html:not(.motion) .portal__party { pointer-events: auto; }
+.portal__kicker {
+  margin: 0 0 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--amber);
+}
+.portal__title {
+  margin: 0;
+  max-width: 9ch;
+  font-size: clamp(2.7rem, 5.6vw, 5.2rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.portal__venue { margin: 0.85rem 0 0; color: rgba(245, 245, 247, 0.78); font-size: 1.05rem; font-weight: 400; }
+.portal__party .btn { margin-top: 1.5rem; }
+.portal__hint {
+  position: absolute;
+  bottom: calc(2.2svh + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+.portal__hint i { width: 1px; height: 36px; background: linear-gradient(rgba(255, 255, 255, 0.7), transparent); animation: cue 1.8s var(--ease) infinite; transform-origin: top; }
+html:not(.motion) .portal__mask { background: transparent; mix-blend-mode: normal; }
+html:not(.motion) .portal__date { text-shadow: 0 18px 50px rgba(0, 0, 0, 0.65); }
+html:not(.motion) .portal__party,
+html:not(.motion) .portal__veil { opacity: 1; }
+@media (max-width: 720px) {
+  .portal__date { font-size: clamp(8rem, 48vw, 13rem); }
+  .portal__party { bottom: 11svh; }
+}
 
 /* ---------- SCROLL FILM ---------- */
 .film { position: relative; }

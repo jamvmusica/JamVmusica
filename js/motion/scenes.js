@@ -22,6 +22,54 @@ export function initManifesto({ gsap }, { section, text, bg }) {
  * @param {{ gsap: any }} libs
  * @param {{ section: HTMLElement, mask: HTMLElement, getFocus: () => HTMLElement | null, img: HTMLElement, eyebrow: HTMLElement }} parts
  */
+/**
+ * Opening: the date is a window. Scroll scales it around the decimal until the
+ * glyphs leave the frame and the party, which was inside the numbers, is the room.
+ * @param {{ gsap: any }} libs
+ * @param {{ section: HTMLElement, mask: HTMLElement, getFocus: () => HTMLElement | null, stage: HTMLElement, party: HTMLElement, veil: HTMLElement, hint: HTMLElement, mark: HTMLElement, bloom: HTMLElement }} parts
+ */
+export function initDatePortal({ gsap }, { section, mask, getFocus, stage, party, veil, hint, mark, bloom }) {
+  const origin = () => {
+    const focus = getFocus();
+    if (!focus || focus.offsetParent !== mask) return '50% 46%';
+    const x = focus.offsetLeft + focus.offsetWidth / 2;
+    const y = focus.offsetTop + focus.offsetHeight * 0.62;
+    return `${x}px ${y}px`;
+  };
+  const placeBloom = () => {
+    const focus = getFocus();
+    const pin = section.querySelector('.portal__pin');
+    if (!bloom || !focus || !pin) return;
+    const d = focus.getBoundingClientRect();
+    const p = pin.getBoundingClientRect();
+    bloom.style.left = `${d.left - p.left + d.width / 2}px`;
+    bloom.style.top = `${d.top - p.top + d.height * 0.62}px`;
+  };
+  gsap.set(bloom, { xPercent: -50, yPercent: -50 });
+  const still = { immediateRender: false };
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { ...pinned(section, 0.45), onRefresh: placeBloom },
+    onUpdate() {
+      party.style.pointerEvents = this.progress() > 0.82 ? 'auto' : 'none';
+    }
+  });
+  tl.fromTo(mark, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.12, ...still }, 0.02)
+    .fromTo(hint, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.1, ...still }, 0.03)
+    .fromTo(stage, { scale: 1.18, filter: 'brightness(0.62) saturate(0.9)' }, { scale: 1, filter: 'brightness(1.08) saturate(1.12)', duration: 0.86, ...still }, 0)
+    .fromTo(mask, { scale: 1, transformOrigin: origin }, { scale: 42, transformOrigin: origin, duration: 0.72, ease: 'power2.in', ...still }, 0.02)
+    .fromTo(bloom, { autoAlpha: 0.9, scale: 1, xPercent: -50, yPercent: -50 }, { autoAlpha: 0, scale: 2.2, xPercent: -50, yPercent: -50, duration: 0.18, ...still }, 0.62)
+    .fromTo(mask, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.14, ...still }, 0.7)
+    .fromTo(veil, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16, ...still }, 0.72)
+    .fromTo(party, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.18, ...still }, 0.74)
+    .to({}, { duration: 0.32 }, 0.9);
+  placeBloom();
+  document.fonts?.ready.then(() => {
+    placeBloom();
+    tl.scrollTrigger?.refresh();
+  });
+}
+
 export function initEventZoom({ gsap }, { section, mask, getFocus, img, eyebrow }) {
   // Layout offsets ignore transforms, so this stays correct even while the mask is scaled.
   const origin = () => {

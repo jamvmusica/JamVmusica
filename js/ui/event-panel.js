@@ -63,6 +63,8 @@ export function renderEventPanel(config) {
   setText('eventDesc', event.description);
   setText('eventWhen', `${hebrewWeekday(event.isoDate)} · ${dateLabel} · ${event.time}`);
   setText('eventWhere', event.venue);
+  setText('portalKicker', `${hebrewWeekday(event.isoDate)} · ${event.time}`);
+  setText('portalVenue', event.venue);
   setText('eventPrice', event.price > 0 ? `₪${event.price} למשתתף` : 'חינם');
   setText('eventBackSummary', event.backSummary);
   setText('studioPriceValue', event.price > 0 ? `₪${event.price}` : 'חינם');
@@ -72,6 +74,7 @@ export function renderEventPanel(config) {
   if (waze) waze.setAttribute('href', `https://waze.com/ul?q=${encodeURIComponent(event.venue)}&navigate=yes`);
 
   document.getElementById('eventTag')?.toggleAttribute('hidden', !event.tag);
+  document.getElementById('portalRsvp')?.toggleAttribute('hidden', past);
   document.getElementById('cakeBtn')?.toggleAttribute('hidden', !event.celebrant);
   document.getElementById('eventPast')?.toggleAttribute('hidden', !past);
   document.getElementById('countdown')?.toggleAttribute('hidden', past);

@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ג׳אםוזיקה — ג׳אם של חברים</title>
-  <meta name="description" content="ג׳אםוזיקה — ג׳אם מוזיקלי של חברים. בלי תורות ובלי רשימות: מגיעים, מתחברים ומנגנים יחד.">
+  <meta name="description" content="ג׳אםהולדת לאיילה · 06.12 · אולפני ג׳וי, ראשון לציון. מגיעים לנגן ולשיר.">
   <meta name="theme-color" content="#07070a">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ג׳אםוזיקה — ג׳אם של חברים">
-  <meta property="og:description" content="מגיעים לנגן, לשיר ולחגוג ביחד. אשרו הגעה וקבלו כרטיס VIP.">
+  <meta property="og:title" content="ג׳אםוזיקה — 06.12">
+  <meta property="og:description" content="ג׳אםהולדת לאיילה · 06.12 · אולפני ג׳וי, ראשון לציון.">
   <meta property="og:image" content="assets/img/morph-guitar.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Karantina:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
-  <link rel="preload" as="image" href="assets/img/morph-guitar.jpg">
+  <link rel="preload" as="image" href="assets/img/event.jpg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/sections.css">
@@ -66,7 +66,7 @@
         <span>ג׳אםוזיקה</span>
       </button>
       <nav class="nav__links" aria-label="ניווט ראשי">
-        <a href="#event">האירוע</a>
+        <a href="#hero">האירוע</a>
         <a href="#snare">התוף</a>
         <a href="#guitar">הגיטרה</a>
         <a href="#studio">האולפן</a>
@@ -82,16 +82,72 @@
   </header>
 
   <main id="main">
-    <!-- ============ 1. HERO — real photos shatter & rebuild ============ -->
-    <section class="hero" id="hero" aria-label="פתיחה">
+    <!-- ============ 1. OPENING — the date is a door into the party ============ -->
+    <section class="portal" id="hero" aria-label="06.12">
+      <div class="portal__pin">
+        <div class="portal__stage">
+          <img class="portal__photo" src="assets/img/event.jpg" alt="" decoding="async">
+        </div>
+        <div class="portal__bloom" id="portalBloom" aria-hidden="true"></div>
+        <div class="portal__mask" aria-hidden="true">
+          <span class="portal__date" id="eventMaskDate" dir="ltr">06.12</span>
+        </div>
+        <div class="portal__veil" aria-hidden="true"></div>
+        <p class="portal__mark">הג׳אם הקרוב</p>
+        <div class="portal__party" id="portalParty">
+          <p class="portal__kicker" id="portalKicker"></p>
+          <h1 class="portal__title" id="eventTitle">ג׳אםהולדת לאיילה</h1>
+          <p class="portal__venue" id="portalVenue"></p>
+          <a class="btn btn--primary" id="portalRsvp" href="#rsvp">אני בא/ה</a>
+        </div>
+        <p class="portal__hint" aria-hidden="true"><span>גללו</span><i></i></p>
+      </div>
+    </section>
+
+    <!-- ============ 2. DETAILS ============ -->
+      <section class="event-panel" id="event" aria-label="פרטי הערב">
+        <div class="container event-panel__layout">
+          <div class="event-panel__info" data-reveal>
+            <p class="tag" id="eventTag" hidden></p>
+            <p class="event-panel__desc" id="eventDesc"></p>
+
+            <div class="countdown" id="countdown" role="timer" aria-label="זמן עד הג׳אם">
+              <div class="countdown__unit"><span class="countdown__num" data-unit="days">00</span><span class="countdown__label">ימים</span></div>
+              <div class="countdown__unit"><span class="countdown__num" data-unit="hours">00</span><span class="countdown__label">שעות</span></div>
+              <div class="countdown__unit"><span class="countdown__num" data-unit="minutes">00</span><span class="countdown__label">דקות</span></div>
+              <div class="countdown__unit"><span class="countdown__num" data-unit="seconds">00</span><span class="countdown__label">שניות</span></div>
+            </div>
+
+            <div class="event-panel__past" id="eventPast" hidden>
+              <p class="tag tag--muted">האירוע חלף · תודה שהייתם איתנו</p>
+              <p id="eventBackSummary"></p>
+            </div>
+
+            <dl class="facts">
+              <div class="facts__item"><dt>מתי</dt><dd id="eventWhen"></dd></div>
+              <div class="facts__item"><dt>איפה</dt><dd id="eventWhere"></dd></div>
+              <div class="facts__item" id="eventPriceRow" hidden><dt>כמה</dt><dd id="eventPrice"></dd></div>
+            </dl>
+
+            <div class="event-panel__actions" id="eventActions">
+              <a class="btn btn--primary" href="#rsvp">אני בא/ה</a>
+              <button class="btn btn--ghost" id="icsBtn" type="button">הוספה ליומן</button>
+              <a class="btn btn--ghost" id="wazeBtn" href="https://waze.com" target="_blank" rel="noopener noreferrer">ניווט בוויז</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    <!-- ============ 2b. THE BAND — photos shatter and rebuild ============ -->
+    <section class="hero" id="band" aria-label="הכלים של הערב">
       <div class="hero__pin">
         <div class="hero__glow" aria-hidden="true"></div>
-        <h1 class="hero__title" id="heroTitle">ג׳אםוזיקה</h1>
+        <p class="hero__title" id="heroTitle">ג׳אםוזיקה</p>
         <div class="shatter" id="shatter" dir="ltr" role="img" aria-label="צילום של גיטרה חשמלית שמתפרקת ומתחברת לתופים ולסקסופון"></div>
         <div class="hero__captions">
           <div class="cap cap--intro">
-            <p class="eyebrow">הג׳אם הקרוב · 06.12</p>
-            <p class="cap__title">ג׳אםהולדת לאיילה</p>
+            <p class="eyebrow">הכלים</p>
+            <p class="cap__title">גיטרה, תופים, סקסופון.</p>
           </div>
           <div class="cap cap--side">
             <p class="eyebrow"><span dir="ltr">01</span> — מיתרים</p>
@@ -113,15 +169,15 @@
       </div>
     </section>
 
-    <!-- ============ 2. MANIFESTO ============ -->
-    <section class="manifesto" id="manifesto" aria-label="מה זה ג׳אםוזיקה">
+    <!-- ============ 2c. MANIFESTO ============ -->
+    <section class="manifesto" id="manifesto" aria-label="החדר">
       <div class="manifesto__pin">
         <div class="manifesto__bg"><img src="assets/img/manifesto.jpg" alt="" loading="lazy" decoding="async"></div>
-        <p class="manifesto__text" id="manifestoText">ג׳אםהולדת ל<em>איילה</em>. שישה בדצמבר, באולפני ג׳וי.</p>
+        <p class="manifesto__text" id="manifestoText">האורות כבר דולקים באולפני <em>ג׳וי</em>.</p>
       </div>
     </section>
 
-    <!-- ============ 2b. SNARE — a real Pearl snare comes apart ============ -->
+    <!-- ============ 2d. SNARE — a real Pearl snare comes apart ============ -->
     <section class="xp xp--snare" id="snare" aria-labelledby="snareTitle">
       <div class="xp__pin">
         <div class="xp__glow" aria-hidden="true"></div>
@@ -135,51 +191,6 @@
         <p class="xp__foot" aria-hidden="true">SCROLL · גללו</p>
       </div>
     </section>
-
-    <!-- ============ 3. EVENT ============ -->
-    <div id="event">
-      <section class="event-zoom" id="eventZoom" aria-label="תאריך הג׳אם הקרוב">
-        <div class="event-zoom__pin">
-          <img class="event__zoom-img" src="assets/img/event.jpg" alt="קהל מול במה מוארת" decoding="async">
-          <div class="event__mask" aria-hidden="true"><span class="event__mask-text" id="eventMaskDate" dir="ltr">06.12</span></div>
-          <p class="event__zoom-eyebrow eyebrow">הג׳אם הקרוב · גללו פנימה</p>
-        </div>
-      </section>
-
-      <section class="event-panel" aria-labelledby="eventTitle">
-        <div class="container event-panel__layout">
-          <div class="event-panel__info" data-reveal>
-            <p class="tag" id="eventTag">חוגגים יום הולדת לגלית!</p>
-            <h2 class="event-panel__title" id="eventTitle">ג׳אםהולדת לגלית</h2>
-            <p class="event-panel__desc" id="eventDesc"></p>
-
-            <div class="countdown" id="countdown" role="timer" aria-label="זמן עד הג׳אם">
-              <div class="countdown__unit"><span class="countdown__num" data-unit="days">00</span><span class="countdown__label">ימים</span></div>
-              <div class="countdown__unit"><span class="countdown__num" data-unit="hours">00</span><span class="countdown__label">שעות</span></div>
-              <div class="countdown__unit"><span class="countdown__num" data-unit="minutes">00</span><span class="countdown__label">דקות</span></div>
-              <div class="countdown__unit"><span class="countdown__num" data-unit="seconds">00</span><span class="countdown__label">שניות</span></div>
-            </div>
-
-            <div class="event-panel__past" id="eventPast" hidden>
-              <p class="tag tag--muted">האירוע חלף · תודה שהייתם איתנו</p>
-              <p id="eventBackSummary"></p>
-            </div>
-
-            <dl class="facts">
-              <div class="facts__item"><dt>מתי</dt><dd id="eventWhen"></dd></div>
-              <div class="facts__item"><dt>איפה</dt><dd id="eventWhere"></dd></div>
-              <div class="facts__item"><dt>כמה</dt><dd id="eventPrice"></dd></div>
-            </dl>
-
-            <div class="event-panel__actions" id="eventActions">
-              <a class="btn btn--primary" href="#rsvp">אני בא/ה</a>
-              <button class="btn btn--ghost" id="icsBtn" type="button">הוספה ליומן</button>
-              <a class="btn btn--ghost" id="wazeBtn" href="https://waze.com" target="_blank" rel="noopener noreferrer">ניווט בוויז</a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
 
     <!-- ============ 3b. OPTIONAL SCROLL FILM (configure in js/config.js) ============ -->
     <section class="film" id="film" hidden aria-labelledby="filmTitle">

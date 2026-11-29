@@ -5,12 +5,11 @@
 /* ---------- EVENT PANEL ---------- */
 .event-panel {
   position: relative;
-  padding-block: clamp(80px, 14vw, 160px);
-  background:
-    linear-gradient(180deg, var(--bg) 0%, rgba(7, 7, 10, 0.55) 22%, var(--bg) 78%),
-    url('../assets/img/event.jpg') center / cover no-repeat;
+  padding-block: clamp(28px, 6vw, 72px) clamp(88px, 14vw, 160px);
+  background: var(--bg);
 }
-.event-panel__layout { display: grid; gap: clamp(40px, 6vw, 80px); align-items: center; }
+.event-panel__layout { display: block; }
+.event-panel__info { max-width: 640px; }
 .event-panel__title { margin: 0; font-size: clamp(2.8rem, 8vw, 6.4rem); font-weight: 900; line-height: 0.95; letter-spacing: -0.045em; }
 .event-panel__desc { max-width: 52ch; margin: 1.2rem 0 0; color: var(--fg-2); font-size: 1.12rem; }
 .event-panel__past { margin-top: 2rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -69,7 +68,6 @@
   font-weight: 700;
   text-align: center;
 }
-@media (min-width: 960px) { .event-panel__layout { grid-template-columns: 1.25fr 0.75fr; } }
 
 /* ---------- STUDIO STACK ---------- */
 .studio { position: relative; }

@@ -20,7 +20,7 @@ import { runEntrance } from './ui/entrance.js';
 import { bindSceneMixer, startBeatVisuals, toggleSoundtrack, snareAccent, guitarAccent, celebrateRole } from './ui/soundtrack.js';
 import { initSmoothScroll, bindAnchors, scrollToTarget } from './motion/smooth.js';
 import { initHeroShatter, buildStaticHero, HERO_IMAGES } from './motion/hero-shatter.js';
-import { initManifesto, initEventZoom, initStudioStack, initInstrumentRail, initReveals } from './motion/scenes.js';
+import { initDatePortal, initManifesto, initStudioStack, initInstrumentRail, initReveals } from './motion/scenes.js';
 import { initScrollFilm } from './motion/scroll-film.js';
 import { initSnareScene } from './motion/snare-scene.js';
 import { initGuitarScene } from './motion/guitar-scene.js';
@@ -45,8 +45,19 @@ function initMotion() {
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
 
-  const hero = initHeroShatter(libs, {
+  initDatePortal(libs, {
     section: $('#hero'),
+    mask: $('.portal__mask'),
+    getFocus: () => document.getElementById('eventMaskDot'),
+    stage: $('.portal__stage'),
+    party: $('#portalParty'),
+    veil: $('.portal__veil'),
+    hint: $('.portal__hint'),
+    mark: $('.portal__mark'),
+    bloom: $('#portalBloom'),
+  });
+  const hero = initHeroShatter(libs, {
+    section: $('#band'),
     stage: $('#shatter'),
     title: $('#heroTitle'),
     captions: $$('.cap'),
@@ -55,13 +66,6 @@ function initMotion() {
   });
   initManifesto(libs, { section: $('#manifesto'), text: $('#manifestoText'), bg: $('.manifesto__bg') });
   initSnareScene(libs, { section: $('#snare'), onAccent: snareAccent });
-  initEventZoom(libs, {
-    section: $('#eventZoom'),
-    mask: $('.event__mask'),
-    getFocus: () => document.getElementById('eventMaskDot'),
-    img: $('.event__zoom-img'),
-    eyebrow: $('.event__zoom-eyebrow'),
-  });
   initScrollFilm(libs, { section: $('#film'), canvas: $('#filmCanvas'), film: config.film });
   initGuitarScene(libs, { section: $('#guitar'), onAccent: guitarAccent });
   initStudioStack(libs, { section: $('#studio'), scene: $('.stack__scene'), layers: $$('.layer'), features: $$('.feature'), price: $('.studio__price') });
@@ -167,7 +171,6 @@ async function boot() {
     closeEntrance();
   }
   await leaving;
-  try { if (hero) await hero.intro(); } catch (error) { console.error('[jamusica] hero intro failed', error); }
   lenis?.start();
   if (animated) libs.ScrollTrigger.refresh();
   const hash = window.location.hash.slice(1);
