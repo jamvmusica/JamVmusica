@@ -83,7 +83,6 @@ export function renderEventPanel(config) {
   });
 
   // event section
-  setText('eventTag', event.tag);
   setText('eventTitle', event.title);
   setText('eventDesc', event.description);
   document.getElementById('eventDesc')?.toggleAttribute('hidden', !event.description);
@@ -96,7 +95,6 @@ export function renderEventPanel(config) {
   const waze = document.getElementById('wazeBtn');
   if (waze) waze.setAttribute('href', `https://waze.com/ul?q=${encodeURIComponent(event.venue)}&navigate=yes`);
 
-  document.getElementById('eventTag')?.toggleAttribute('hidden', !event.tag);
   document.getElementById('eventPast')?.toggleAttribute('hidden', !past);
   document.getElementById('countdown')?.toggleAttribute('hidden', past);
   document.getElementById('eventActions')?.classList.toggle('is-past', past);
