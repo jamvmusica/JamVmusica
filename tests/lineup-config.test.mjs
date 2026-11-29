@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeLineup, firstName, displayName, withOwnRsvp } from '../js/core/lineup.js';
+import { summarizeLineup, firstName, displayName, withOwnRsvp, isSamePerson } from '../js/core/lineup.js';
 import {
   sanitizeConfig, mergeConfig, configToSource, sanitizeHttpsUrl, sanitizeAssetPath
 } from '../js/core/config-schema.js';
@@ -29,16 +29,41 @@ test('summarizeLineup counts roles, guests and covered instruments', () => {
   assert.equal(summarizeLineup('garbage').people, 0);
 });
 
-test('withOwnRsvp appends only when missing, updates a changed role, never mutates', () => {
+test('summarizeLineup lists a person under every instrument they play, but counts them once', () => {
+  const s = summarizeLineup([
+    { name: 'דנה כהן', roles: ['drums', 'vocals'], role: 'drums', guests: 1 },
+    { name: 'עומר', role: 'drums', guests: 2 },
+    { name: 'גלית', role: 'vocals,keys', guests: 1 },
+    { name: 'נועה', roles: ['party'], guests: 1 }
+  ]);
+  assert.equal(s.people, 4);
+  assert.equal(s.total, 5);
+  assert.deepEqual(s.byRole.drums.names, ['דנה כהן', 'עומר']);
+  assert.deepEqual(s.byRole.vocals.names, ['דנה כהן', 'גלית']);
+  assert.deepEqual(s.byRole.keys.names, ['גלית']);
+  assert.equal(s.byRole.party.count, 1);
+  assert.equal(s.coveredRoles, 3);
+});
+
+test('withOwnRsvp appends only when missing, updates changed roles, never mutates', () => {
   const rows = [{ name: 'דנה', role: 'keys', guests: 1 }];
   const added = withOwnRsvp(rows, { name: 'עומר לוי', role: 'bass', guests: 1 });
   assert.equal(added.length, 2);
+  assert.deepEqual(added[1], { name: 'עומר לוי', roles: ['bass'], role: 'bass', guests: 1 });
   assert.equal(rows.length, 1);
   assert.equal(withOwnRsvp(rows, { name: 'דנה', role: 'keys', guests: 1 }).length, 1);
-  const switched = withOwnRsvp(rows, { name: 'דנה', role: 'vocals', guests: 2 });
-  assert.deepEqual(switched, [{ name: 'דנה', role: 'vocals', guests: 2 }]);
+  const switched = withOwnRsvp(rows, { name: 'דנה', roles: ['vocals', 'guitar'], guests: 2 });
+  assert.deepEqual(switched, [{ name: 'דנה', roles: ['guitar', 'vocals'], role: 'guitar', guests: 2 }]);
   assert.equal(rows[0].role, 'keys');
   assert.equal(withOwnRsvp(rows, null), rows);
+});
+
+test('an RSVP saved on this device before several instruments were allowed still shows up', () => {
+  const legacy = { name: 'איתי לוי', role: 'drums', guests: 1, phone: '', note: '', savedAt: '2026-11-20T10:00:00.000Z' };
+  const s = summarizeLineup(withOwnRsvp([], legacy));
+  assert.deepEqual(s.byRole.drums.names, ['איתי לוי']);
+  assert.equal(isSamePerson(' איתי  לוי ', 'איתי לוי'), true);
+  assert.equal(isSamePerson('', ''), false);
 });
 
 test('url and asset sanitizers', () => {

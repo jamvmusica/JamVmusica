@@ -1,197 +1,147 @@
 <!doctype html>
-<html lang="he" dir="rtl" class="no-js is-loading">
+<html lang="he" dir="rtl" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ג׳אםוזיקה — ג׳אם של חברים</title>
   <meta name="description" content="ג׳אםוזיקה — ג׳אם מוזיקלי של חברים. בלי תורות ובלי רשימות: מגיעים, מתחברים ומנגנים יחד.">
-  <meta name="theme-color" content="#07070a">
+  <meta name="theme-color" content="#0b0a09">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ג׳אםוזיקה — ג׳אם של חברים">
-  <meta property="og:description" content="מגיעים לנגן, לשיר ולחגוג ביחד. אשרו הגעה וקבלו כרטיס VIP.">
-  <meta property="og:image" content="assets/img/morph-guitar.jpg">
+  <meta property="og:description" content="מגיעים לנגן, לשיר ולחגוג ביחד. אשרו הגעה וקבלו כרטיס חברים.">
+  <meta property="og:image" content="assets/img/inst-drums.jpg">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Karantina:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
-  <link rel="preload" as="image" href="assets/img/morph-guitar.jpg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300..900&family=Heebo:wght@300..900&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="preload" as="image" href="assets/img/inst-drums.jpg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/stage.css">
   <link rel="stylesheet" href="css/forms.css">
-  <link rel="stylesheet" href="css/exploded.css">
-  <link rel="stylesheet" href="css/entrance.css">
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
 </head>
 <body>
   <a class="skip-link" href="#rsvp">דלגו לאישור הגעה</a>
+
+  <!-- thin-line icons for the stage positions -->
+  <svg class="sr-only" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-drums" viewBox="0 0 24 24"><ellipse cx="12" cy="10" rx="8" ry="3"/><path d="M4 10v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M8 13v5.4M16 13v5.4"/><path d="M6.5 3.5l5 5M17.5 3.5l-5 5"/></symbol>
+    <symbol id="i-bass" viewBox="0 0 24 24"><path d="M5.5 19c6-1.6 9.5-5 9.5-9.2A4.2 4.2 0 0 0 10.7 5.5C8.4 5.5 6.6 7 6.6 9.2c0 1.5 1 2.6 2.3 2.6 1.2 0 2.1-.9 2.1-2"/><path d="M18.6 8h.01M18.6 12h.01" stroke-width="2.2"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7.5 13.5V18M12 13.5V18M16.5 13.5V18"/><path d="M6.4 6v7.5h2.2V6M10.9 6v7.5h2.2V6M15.4 6v7.5h2.2V6"/></symbol>
+    <symbol id="i-guitar" viewBox="0 0 24 24"><path d="M12.6 9.2c-1.3-.6-2.9-.3-4 .8-.6.6-.9 1.3-1.7 1.7-1.1.5-2.2.7-3 1.5-1.7 1.7-1.3 4.7.8 6.8s5.1 2.5 6.8.8c.8-.8 1-1.9 1.5-3 .4-.8 1.1-1.1 1.7-1.7 1.1-1.1 1.4-2.7.8-4"/><circle cx="9.3" cy="14.7" r="1.5"/><path d="M11.8 12.2l7.4-7.4M17.6 3.2l3.2 3.2"/></symbol>
+    <symbol id="i-vocals" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></symbol>
+    <symbol id="i-winds" viewBox="0 0 24 24"><path d="M2.5 11h1.5M4 11h10.5c2.6 0 4.6-1.3 6.5-4v10c-1.9-2.7-3.9-4-6.5-4H4z"/><path d="M7 13v1.5a2.5 2.5 0 0 0 5 0V13"/><path d="M7.5 8.5V11M9.5 8.5V11M11.5 8.5V11"/></symbol>
+    <symbol id="i-party" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16.5 14.3c2.6.2 4.5 2.4 4.5 5.2"/></symbol>
+  </svg>
+
   <div class="grain" aria-hidden="true"></div>
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
-  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label"></span></span></div>
-
-  <!-- ============ LOADER ============ -->
-  <div class="loader" id="loader" role="dialog" aria-modal="true" aria-labelledby="loaderTitle">
-    <div class="loader__inner">
-      <div class="eq eq--lg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <p class="loader__title" id="loaderTitle">ג׳אםוזיקה</p>
-      <p class="loader__sub">מכוונים את הכלים</p>
-      <div class="loader__bar" aria-hidden="true"><span id="loaderBar"></span></div>
-      <p class="loader__pct" id="loaderPct" dir="ltr" aria-live="polite">0%</p>
-      <div class="loader__actions" id="loaderActions" hidden>
-        <button class="btn btn--primary" type="button" data-enter="sound">נכנסים עם סאונד 🔊</button>
-        <button class="btn btn--ghost" type="button" data-enter="mute">בלי סאונד</button>
-      </div>
-      <p class="loader__hint">מומלץ עם אוזניות · גללו לאט</p>
-    </div>
-  </div>
-
-  <!-- ============ ENTRANCE: tonight's band, announced on the beat ============ -->
-  <div class="entrance" id="entrance" role="dialog" aria-modal="true" aria-labelledby="entranceTitle" hidden>
-    <div class="entrance__lights" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="entrance__inner">
-      <p class="eyebrow entrance__eyebrow" id="entranceEyebrow"></p>
-      <p class="entrance__greet" id="entranceGreet" hidden></p>
-      <h2 class="entrance__title" id="entranceTitle">הלהקה של הערב</h2>
-      <ol class="entrance__lineup" id="entranceLineup"></ol>
-      <p class="entrance__foot" id="entranceFoot"></p>
-    </div>
-    <button class="entrance__skip" id="entranceSkip" type="button">דלגו ›</button>
-  </div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="nav__inner">
       <button class="nav__logo" id="brandLogo" type="button" aria-label="ג׳אםוזיקה — חזרה להתחלה">
-        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="eq eq--sound" aria-hidden="true"><i></i><i></i><i></i></span>
         <span>ג׳אםוזיקה</span>
       </button>
       <nav class="nav__links" aria-label="ניווט ראשי">
-        <a href="#event">האירוע</a>
-        <a href="#snare">התוף</a>
-        <a href="#guitar">הגיטרה</a>
+        <a href="#event">הג׳אם</a>
+        <a href="#stage">הבמה</a>
         <a href="#studio">האולפן</a>
-        <a href="#instruments">הכלים</a>
-        <a href="#lineup">הלהקה</a>
         <a href="#jams">ג׳אמים</a>
       </nav>
       <div class="nav__actions">
-        <button class="nav__sound" id="soundToggle" type="button" aria-pressed="false" aria-label="הפעלת סאונד">
+        <button class="nav__sound" id="soundToggle" type="button" data-sound-toggle aria-pressed="false" aria-label="הפעלת סאונד">
           <span class="eq eq--sound" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-        <a class="btn btn--pill" href="#rsvp">אישור הגעה</a>
+        <a class="btn btn--primary nav__cta" id="navCta" href="#rsvp" data-rsvp-cta data-label="אישור הגעה">
+          <span class="nav__when" id="navWhen"><span class="num" id="navDate"></span><span id="navDays"></span><span class="num nav__clock" id="navClock"></span></span>
+          <span class="nav__cta-label" data-cta-label>אישור הגעה</span>
+        </a>
       </div>
     </div>
     <div class="nav__progress" aria-hidden="true"><span id="navProgress"></span></div>
   </header>
 
   <main id="main">
-    <!-- ============ 1. HERO — real photos shatter & rebuild ============ -->
-    <section class="hero" id="hero" aria-label="פתיחה">
-      <div class="hero__pin">
-        <div class="hero__glow" aria-hidden="true"></div>
-        <h1 class="hero__title" id="heroTitle">ג׳אםוזיקה</h1>
-        <div class="shatter" id="shatter" dir="ltr" role="img" aria-label="צילום של גיטרה חשמלית שמתפרקת ומתחברת לתופים ולסקסופון"></div>
-        <div class="hero__captions">
-          <div class="cap cap--intro">
-            <p class="eyebrow">JAMUSICA 2026 · ג׳אם של חברים</p>
-            <p class="cap__title">בלי תורות. בלי רשימות.<br>רק במה אחת.</p>
+    <!-- ============ 1. HERO — the room, the name, the next jam ============ -->
+    <section class="hero" id="hero" aria-labelledby="heroTitle">
+      <div class="hero__room" aria-hidden="true">
+        <div class="hero__photo photo"><img src="assets/img/inst-drums.jpg" alt="" decoding="async" fetchpriority="high"></div>
+        <div class="hero__beam"></div>
+      </div>
+      <div class="container hero__inner">
+        <div class="hero__brand">
+          <p class="eyebrow hero__eyebrow">ג׳אם של חברים</p>
+          <h1 class="hero__title" id="heroTitle">ג׳אםוזיקה</h1>
+          <p class="hero__tagline">בלי תורות. בלי רשימות. <span>רק במה אחת.</span></p>
+        </div>
+        <div class="hero__next">
+          <div class="hero__event">
+            <p class="hero__label" id="heroLabel">הג׳אם הקרוב</p>
+            <p class="hero__event-title" id="heroEventTitle"></p>
+            <p class="hero__when"><span class="num hero__date" id="heroDate"></span><span id="heroWhen"></span></p>
+            <p class="hero__where" id="heroWhere"></p>
           </div>
-          <div class="cap cap--side">
-            <p class="eyebrow"><span dir="ltr">01</span> — מיתרים</p>
-            <p class="cap__title">זה מתחיל בגיטרה.</p>
-            <p class="cap__text">מיתר אחד נמתח, ופתאום כל החדר מקשיב.</p>
-          </div>
-          <div class="cap cap--side">
-            <p class="eyebrow"><span dir="ltr">02</span> — קצב</p>
-            <p class="cap__title">מתפרק לתופים.</p>
-            <p class="cap__text">הקיק נכנס, והגוף כבר יודע מה לעשות.</p>
-          </div>
-          <div class="cap cap--side">
-            <p class="eyebrow"><span dir="ltr">03</span> — נשיפה</p>
-            <p class="cap__title">ומתחבר לסקסופון.</p>
-            <p class="cap__text">כל כלי לבד הוא צליל. ביחד — זה ג׳אם.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary btn--xl" id="heroCta" href="#rsvp" data-rsvp-cta data-label="אני בא/ה"><span data-cta-label>אני בא/ה</span></a>
+            <button class="hero__sound" type="button" data-sound-toggle aria-pressed="false">
+              <span class="eq eq--sound" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span data-sound-label>הפעלת סאונד</span>
+            </button>
           </div>
         </div>
-        <div class="hero__cue" aria-hidden="true"><span>גללו</span><i></i></div>
       </div>
     </section>
 
-    <!-- ============ 2. MANIFESTO ============ -->
-    <section class="manifesto" id="manifesto" aria-label="מה זה ג׳אםוזיקה">
-      <div class="manifesto__pin">
-        <div class="manifesto__bg"><img src="assets/img/manifesto.jpg" alt="" loading="lazy" decoding="async"></div>
-        <p class="manifesto__text" id="manifestoText">אצלנו אין רשימת עולים ואין תור לבמה. מגיעים, מחברים כבל, ו<em>נכנסים לגרוב</em> מתי שמרגישים. זה לא הופעה — זה <em>ג׳אם של חברים.</em></p>
-      </div>
-    </section>
+    <!-- ============ 2. EVENT ============ -->
+    <section class="event" id="event" aria-labelledby="eventTitle">
+      <div class="container event__layout">
+        <div class="event__info" data-reveal>
+          <p class="tag" id="eventTag"></p>
+          <h2 class="event__title" id="eventTitle"></h2>
+          <p class="event__desc" id="eventDesc"></p>
 
-    <!-- ============ 2b. SNARE — a real Pearl snare comes apart ============ -->
-    <section class="xp xp--snare" id="snare" aria-labelledby="snareTitle">
-      <div class="xp__pin">
-        <div class="xp__glow" aria-hidden="true"></div>
-        <header class="xp__head">
-          <p class="eyebrow">פרק 01 · התוף</p>
-          <h2 class="h2" id="snareTitle">כל מכה מתחילה כאן.</h2>
-          <p class="xp__lead muted">סנר אחד, עשרות חלקים. גללו — ותראו אותו מתפרק ומתחבר מחדש.</p>
-        </header>
-        <div class="xp__stage" aria-hidden="true"><div class="xp__group"></div></div>
-        <p class="sr-only">סנר Pearl מתפרק לחלקיו: חישוק עליון ותחתון, מוטות מתיחה, עור REMO, גוף התוף, תפסים, מנגנון שחרור ומיתרי סנר.</p>
-        <p class="xp__foot" aria-hidden="true">SCROLL · גללו</p>
-      </div>
-    </section>
-
-    <!-- ============ 3. EVENT ============ -->
-    <div id="event">
-      <section class="event-zoom" id="eventZoom" aria-label="תאריך הג׳אם הקרוב">
-        <div class="event-zoom__pin">
-          <img class="event__zoom-img" src="assets/img/event.jpg" alt="קהל מול במה מוארת" decoding="async">
-          <div class="event__mask" aria-hidden="true"><span class="event__mask-text" id="eventMaskDate" dir="ltr">06.12</span></div>
-          <p class="event__zoom-eyebrow eyebrow">הג׳אם הקרוב · גללו פנימה</p>
-        </div>
-      </section>
-
-      <section class="event-panel" aria-labelledby="eventTitle">
-        <div class="container event-panel__layout">
-          <div class="event-panel__info" data-reveal>
-            <p class="tag" id="eventTag">חוגגים יום הולדת לגלית!</p>
-            <h2 class="event-panel__title" id="eventTitle">ג׳אםהולדת לגלית</h2>
-            <p class="event-panel__desc" id="eventDesc"></p>
-
-            <div class="countdown" id="countdown" role="timer" aria-label="זמן עד הג׳אם">
-              <div class="countdown__unit"><span class="countdown__num" data-unit="days">00</span><span class="countdown__label">ימים</span></div>
-              <div class="countdown__unit"><span class="countdown__num" data-unit="hours">00</span><span class="countdown__label">שעות</span></div>
-              <div class="countdown__unit"><span class="countdown__num" data-unit="minutes">00</span><span class="countdown__label">דקות</span></div>
-              <div class="countdown__unit"><span class="countdown__num" data-unit="seconds">00</span><span class="countdown__label">שניות</span></div>
-            </div>
-
-            <div class="event-panel__past" id="eventPast" hidden>
-              <p class="tag tag--muted">האירוע חלף · תודה שהייתם איתנו</p>
-              <p id="eventBackSummary"></p>
-            </div>
-
-            <dl class="facts">
-              <div class="facts__item"><dt>מתי</dt><dd id="eventWhen"></dd></div>
-              <div class="facts__item"><dt>איפה</dt><dd id="eventWhere"></dd></div>
-              <div class="facts__item"><dt>כמה</dt><dd id="eventPrice"></dd></div>
-            </dl>
-
-            <div class="event-panel__actions" id="eventActions">
-              <a class="btn btn--primary" href="#rsvp">אני בא/ה</a>
-              <button class="btn btn--ghost" id="icsBtn" type="button">הוספה ליומן</button>
-              <a class="btn btn--ghost" id="wazeBtn" href="https://waze.com" target="_blank" rel="noopener noreferrer">ניווט בוויז</a>
-            </div>
+          <div class="countdown" id="countdown" role="timer" aria-label="זמן עד הג׳אם">
+            <div class="countdown__unit"><span class="countdown__num" data-unit="days">00</span><span class="countdown__label">ימים</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-unit="hours">00</span><span class="countdown__label">שעות</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-unit="minutes">00</span><span class="countdown__label">דקות</span></div>
+            <div class="countdown__unit"><span class="countdown__num" data-unit="seconds">00</span><span class="countdown__label">שניות</span></div>
           </div>
 
-          <figure class="cake" id="cakeBtn" role="button" tabindex="0" aria-label="לחצו כדי לשיר יום הולדת שמח" data-cursor="🎂" data-reveal>
-            <img src="assets/img/cake.jpg" alt="עוגת יום הולדת עם נרות דולקים" loading="lazy" decoding="async">
-            <span class="cake__glow" aria-hidden="true"></span>
-            <figcaption>לחצו על העוגה 🎂</figcaption>
-          </figure>
-        </div>
-      </section>
-    </div>
+          <div class="event__past" id="eventPast" hidden>
+            <p class="tag tag--muted">האירוע חלף · תודה שהייתם איתנו</p>
+            <p id="eventBackSummary"></p>
+          </div>
 
-    <!-- ============ 3b. OPTIONAL SCROLL FILM (configure in js/config.js) ============ -->
+          <dl class="facts">
+            <div class="facts__item"><dt>מתי</dt><dd id="eventWhen"></dd></div>
+            <div class="facts__item"><dt>איפה</dt><dd id="eventWhere"></dd></div>
+            <div class="facts__item"><dt>כמה</dt><dd id="eventPrice"></dd></div>
+          </dl>
+
+          <div class="event__actions" id="eventActions">
+            <a class="btn btn--primary" href="#rsvp">אני בא/ה</a>
+            <button class="btn btn--ghost" id="icsBtn" type="button">הוספה ליומן</button>
+            <a class="btn btn--ghost" id="wazeBtn" href="https://waze.com" target="_blank" rel="noopener noreferrer">ניווט בוויז</a>
+          </div>
+        </div>
+
+        <button class="cake" id="cakeBtn" type="button" data-reveal>
+          <span class="cake__photo photo"><img src="assets/img/cake.jpg" alt="עוגת יום הולדת עם נרות דולקים" loading="lazy" decoding="async"></span>
+          <span class="cake__glow" aria-hidden="true"></span>
+          <span class="cake__caption">
+            <span class="cake__title" id="cakeTitle"></span>
+            <span class="cake__hint">לחצו על העוגה ונשיר ביחד</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 2b. OPTIONAL SCROLL FILM (configure in js/config.js) ============ -->
     <section class="film" id="film" hidden aria-labelledby="filmTitle">
       <div class="film__pin">
         <canvas class="film__canvas" id="filmCanvas" aria-hidden="true"></canvas>
@@ -203,20 +153,47 @@
       </div>
     </section>
 
-    <!-- ============ 3c. GUITAR — the Les Paul lifts apart, strings stay attached ============ -->
-    <section class="xp xp--guitar" id="guitar" aria-labelledby="guitarTitle">
-      <div class="xp__pin">
-        <div class="xp__glow" aria-hidden="true"></div>
-        <header class="xp__head">
-          <p class="eyebrow">פרק 02 · המיתרים</p>
-          <h2 class="h2" id="guitarTitle">שישה מיתרים. אינסוף ג׳אם.</h2>
-          <p class="xp__lead muted">הגיטרה נפתחת לפניכם — והמיתרים נשארים מתוחים עד הרגע שהיא נסגרת.</p>
-        </header>
-        <div class="xp__stage" aria-hidden="true"><div class="xp__group"></div></div>
-        <p class="sr-only">גיטרת לס פול מתפרקת לחלקיה: צוואר, שני פיקאפים, גשר, סטופבר וכפתורים, והמיתרים נמתחים ביניהם.</p>
-        <p class="xp__foot" aria-hidden="true">SCROLL · גללו</p>
+    <!-- ============ 3. MANIFESTO ============ -->
+    <section class="manifesto" id="manifesto" aria-label="מה זה ג׳אםוזיקה">
+      <div class="container">
+        <p class="manifesto__text" id="manifestoText">אצלנו אין רשימת עולים ואין תור לבמה. מגיעים, מחברים כבל, ו<em>נכנסים לגרוב</em> מתי שמרגישים. זה לא הופעה — זה <em>ג׳אם של חברים.</em></p>
       </div>
     </section>
+
+    <!-- ============ 4. THE STAGE — who is coming, and on what ============ -->
+    <section class="stage" id="stage" aria-labelledby="stageTitle">
+      <div class="container">
+        <header class="stage__head" data-reveal>
+          <p class="eyebrow">הבמה</p>
+          <h2 class="h2" id="stageTitle">מי כבר על הבמה?</h2>
+          <p class="stage__lead" id="stageLead"></p>
+          <p class="stage__hint" id="stageHint">
+            <span id="stageHintText">לחצו על עמדה כדי לבחור אותה.</span>
+            <button class="textlink" id="stageSound" type="button" data-sound-toggle aria-pressed="false"><span data-sound-label>הפעלת סאונד</span></button>
+          </p>
+        </header>
+
+        <div class="stage__room" id="stageRoom" data-state="ready">
+          <div class="stage__floor">
+            <span class="stage__rig" aria-hidden="true"></span>
+            <ul class="stage__spots" id="stageSpots" aria-label="עמדות על הבמה"></ul>
+          </div>
+          <p class="stage__lip" aria-hidden="true"><span>קדמת הבמה</span></p>
+          <ul class="stage__crowd" id="stageCrowd" aria-label="באולם, מול הבמה"></ul>
+        </div>
+
+        <p class="stage__status" id="stageStatus" role="status" aria-live="polite">
+          <span id="stageStatusText"></span>
+          <button class="textlink" id="stageRetry" type="button" hidden>לנסות שוב</button>
+        </p>
+
+        <div class="stage__pick" id="stagePick" hidden>
+          <p class="stage__pick-text"><span class="stage__pick-label">הבחירה שלך</span><strong id="stagePickRoles"></strong></p>
+          <a class="btn btn--primary" id="stagePickCta" href="#rsvp">לאישור הגעה</a>
+        </div>
+      </div>
+    </section>
+
 
     <!-- ============ 4. STUDIO — exploded stack ============ -->
     <section class="studio" id="studio" aria-labelledby="studioTitle">
@@ -243,39 +220,6 @@
       </div>
     </section>
 
-    <!-- ============ 5. INSTRUMENT RAIL ============ -->
-    <section class="rail" id="instruments" aria-labelledby="railTitle">
-      <div class="rail__pin">
-        <header class="rail__head container">
-          <div>
-            <p class="eyebrow">בחרו כלי</p>
-            <h2 class="h2" id="railTitle">על מה אתם עולים?</h2>
-          </div>
-          <p class="muted rail__hint">לחצו על כרטיס כדי לשמוע אותו. בחרו — ונשמור לכם מקום בלהקה.</p>
-        </header>
-        <div class="rail__viewport">
-          <ul class="rail__track" id="railTrack"></ul>
-        </div>
-        <div class="rail__progress container" aria-hidden="true"><span id="railProgress"></span></div>
-      </div>
-    </section>
-
-    <!-- ============ 6. LINEUP ============ -->
-    <section class="lineup container" id="lineup" aria-labelledby="lineupTitle">
-      <header class="lineup__head" data-reveal>
-        <div>
-          <p class="eyebrow">הלהקה של הערב</p>
-          <h2 class="h2" id="lineupTitle">מי כבר על הבמה?</h2>
-        </div>
-        <div class="stats">
-          <div class="stat"><span class="stat__num" id="statPeople" dir="ltr">0</span><span class="stat__label">מגיעים</span></div>
-          <div class="stat"><span class="stat__num" dir="ltr"><span id="statRoles">0</span><span class="stat__of" id="statRolesOf">/6</span></span><span class="stat__label">כלים מכוסים</span></div>
-        </div>
-      </header>
-      <ul class="poster" id="lineupGrid" data-reveal></ul>
-      <p class="lineup__note muted small" id="lineupNote"></p>
-    </section>
-
     <!-- ============ 7. RSVP + VIP PASS ============ -->
     <section class="rsvp" id="rsvp" aria-labelledby="rsvpTitle">
       <div class="container rsvp__layout">
@@ -291,8 +235,8 @@
           </div>
 
           <fieldset class="field">
-            <legend>על מה את/ה?</legend>
-            <div class="chips" id="roleChips" role="radiogroup" aria-label="כלי נגינה" aria-describedby="err-role"></div>
+            <legend>על מה את/ה? <span class="muted">(אפשר כמה כלים)</span></legend>
+            <div class="chips" id="roleChips" role="group" aria-label="כלי נגינה — אפשר לבחור כמה" aria-describedby="err-role"></div>
             <p class="field__error" id="err-role" aria-live="polite"></p>
           </fieldset>
 

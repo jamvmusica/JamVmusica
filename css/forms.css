@@ -38,7 +38,7 @@
   transition: background-color 0.3s, border-color 0.3s, color 0.3s, transform 0.4s var(--ease);
 }
 .chip:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.4); }
-.chip[aria-checked="true"] { border-color: transparent; background: var(--fg); color: #0b0b0e; }
+.chip[aria-pressed="true"] { border-color: transparent; background: var(--fg); color: #0b0b0e; }
 
 .stepper { display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; min-height: 54px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); }
 .stepper button { height: 100%; border: 0; background: transparent; font-size: 1.4rem; font-weight: 700; transition: background-color 0.3s; }

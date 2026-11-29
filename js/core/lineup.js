@@ -1,4 +1,4 @@
-import { ROLE_IDS, FALLBACK_ROLE_ID } from './roles.js';
+import { ROLE_IDS, FALLBACK_ROLE_ID, rolesOf } from './roles.js';
 import { sanitizeText, clampGuests } from './rsvp.js';
 
 /**
@@ -29,7 +29,20 @@ const sameName = (a, b) => displayName(a).toLowerCase() === displayName(b).toLow
  */
 
 /**
+ * Roles a row counts under on the lineup: everything it lists, or the no-instrument role
+ * when it lists nothing we know (a row is never dropped just because its role is unknown).
+ * @param {unknown} row
+ * @returns {string[]}
+ */
+export function lineupRoles(row) {
+  const roles = rolesOf(row);
+  return roles.length ? roles : [FALLBACK_ROLE_ID];
+}
+
+/**
  * Summarize untrusted RSVP rows into per-role counts.
+ * One person may play several instruments and then appears under each of them;
+ * `people` and `total` still count that person once.
  * @param {unknown} rows
  * @param {ReadonlyArray<string>} [instrumentRoleIds] roles counted as "instruments"
  * @returns {LineupSummary}
@@ -40,9 +53,10 @@ export function summarizeLineup(rows, instrumentRoleIds = ROLE_IDS.filter((id) =
   const byRole = list.reduce((acc, row) => {
     const name = displayName(row?.name);
     if (!name) return acc;
-    const role = ROLE_IDS.includes(row?.role) ? row.role : FALLBACK_ROLE_ID;
-    const prev = acc[role];
-    return { ...acc, [role]: { count: prev.count + 1, names: [...prev.names, name] } };
+    return lineupRoles(row).reduce((next, role) => {
+      const prev = next[role];
+      return { ...next, [role]: { count: prev.count + 1, names: [...prev.names, name] } };
+    }, acc);
   }, empty);
   const valid = list.filter((row) => displayName(row?.name));
   return {
@@ -55,16 +69,28 @@ export function summarizeLineup(rows, instrumentRoleIds = ROLE_IDS.filter((id) =
 
 /**
  * Add the local user's own RSVP if the remote list doesn't already contain it.
+ * Works for RSVPs saved with several `roles` and for older ones saved with a single `role`.
  * @param {unknown[]} rows
- * @param {{ name: string, role: string, guests: number } | null} own
+ * @param {{ name: string, roles?: string[], role?: string, guests: number } | null} own
  * @returns {unknown[]} new array
  */
 export function withOwnRsvp(rows, own) {
   const list = Array.isArray(rows) ? rows : [];
   if (!own?.name) return list;
-  // the sheet may already hold this RSVP (same person, maybe with an older role) — never count twice
+  const roles = lineupRoles(own);
+  const mine = { roles, role: roles[0], guests: own.guests };
+  // the sheet may already hold this RSVP (same person, maybe with older roles) — never count twice
   const exists = list.some((row) => sameName(row?.name, own.name));
   return exists
-    ? list.map((row) => (sameName(row?.name, own.name) ? { ...row, role: own.role, guests: own.guests } : row))
-    : [...list, { name: own.name, role: own.role, guests: own.guests }];
+    ? list.map((row) => (sameName(row?.name, own.name) ? { ...row, ...mine } : row))
+    : [...list, { name: own.name, ...mine }];
+}
+
+/**
+ * @param {unknown} name
+ * @param {unknown} other
+ * @returns {boolean} same person, ignoring case and extra spaces
+ */
+export function isSamePerson(name, other) {
+  return Boolean(displayName(name)) && sameName(name, other);
 }

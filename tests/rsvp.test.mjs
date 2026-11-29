@@ -4,7 +4,7 @@ import {
   sanitizeText, normalizePhone, isValidPhone, clampGuests, validateRsvp,
   rsvpSerial, totalPrice, buildShareText
 } from '../js/core/rsvp.js';
-import { findRole, ROLE_IDS } from '../js/core/roles.js';
+import { findRole, ROLE_IDS, normalizeRoles, rolesOf, toggleRole, roleLabels } from '../js/core/roles.js';
 
 test('sanitizeText trims, collapses and strips control/bidi chars', () => {
   assert.equal(sanitizeText('  שלום \n\t עולם‮ ', 50), 'שלום עולם');
@@ -35,7 +35,52 @@ test('validateRsvp reports field errors', () => {
 
   const good = validateRsvp({ name: 'עומר לוי', role: 'drums', guests: 2, phone: '050-1234567', note: ' Superstition ' });
   assert.equal(good.ok, true);
-  assert.deepEqual(good.value, { name: 'עומר לוי', role: 'drums', guests: 2, phone: '0501234567', note: 'Superstition' });
+  assert.deepEqual(good.value, { name: 'עומר לוי', roles: ['drums'], role: 'drums', guests: 2, phone: '0501234567', note: 'Superstition' });
+});
+
+test('validateRsvp accepts several instruments for one person', () => {
+  const two = validateRsvp({ name: 'דנה כהן', roles: ['vocals', 'drums', 'kazoo'], guests: 1 });
+  assert.equal(two.ok, true);
+  assert.deepEqual(two.value.roles, ['drums', 'vocals']);
+  assert.equal(two.value.role, 'drums');
+
+  const none = validateRsvp({ name: 'דנה כהן', roles: [] });
+  assert.equal(none.ok, false);
+  assert.ok(none.errors.role);
+});
+
+test('normalizeRoles cleans arrays, comma strings and single ids', () => {
+  assert.deepEqual(normalizeRoles(['vocals', 'drums', 'drums', 'nope']), ['drums', 'vocals']);
+  assert.deepEqual(normalizeRoles('keys, guitar'), ['guitar', 'keys']);
+  assert.deepEqual(normalizeRoles('bass'), ['bass']);
+  assert.deepEqual(normalizeRoles(undefined), []);
+  assert.deepEqual(normalizeRoles(['party']), ['party']);
+  assert.deepEqual(normalizeRoles(['party', 'bass']), ['bass']);
+});
+
+test('rolesOf reads new rows and rows saved with a single role', () => {
+  assert.deepEqual(rolesOf({ roles: ['keys', 'vocals'], role: 'keys' }), ['keys', 'vocals']);
+  assert.deepEqual(rolesOf({ role: 'drums' }), ['drums']);
+  assert.deepEqual(rolesOf({ roles: [], role: 'bass' }), ['bass']);
+  assert.deepEqual(rolesOf({ role: 'unknown' }), []);
+  assert.deepEqual(rolesOf(null), []);
+});
+
+test('toggleRole adds, removes, and keeps "no instrument" apart from instruments', () => {
+  const start = ['drums'];
+  assert.deepEqual(toggleRole(start, 'vocals'), ['drums', 'vocals']);
+  assert.deepEqual(start, ['drums']);
+  assert.deepEqual(toggleRole(['drums', 'vocals'], 'drums'), ['vocals']);
+  assert.deepEqual(toggleRole(['drums', 'vocals'], 'party'), ['party']);
+  assert.deepEqual(toggleRole(['party'], 'bass'), ['bass']);
+  assert.deepEqual(toggleRole(['party'], 'party'), []);
+  assert.deepEqual(toggleRole(['bass'], 'kazoo'), ['bass']);
+});
+
+test('roleLabels joins the Hebrew names', () => {
+  assert.equal(roleLabels(['vocals', 'drums']), 'תופים · שירה');
+  assert.equal(roleLabels(['keys'], ' + '), 'קלידים');
+  assert.equal(roleLabels([]), '');
 });
 
 test('rsvpSerial is deterministic and formatted', () => {

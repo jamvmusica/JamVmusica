@@ -110,6 +110,17 @@ export function countdownParts(target, now = new Date()) {
   };
 }
 
+/**
+ * Short countdown for tight spaces (the navigation): days in words, the rest as a clock.
+ * @param {{ total: number, days: number, hours: number, minutes: number, seconds: number }} parts
+ * @returns {{ days: string, clock: string }} both empty once the countdown is over
+ */
+export function countdownLabel(parts) {
+  if (!parts || parts.total <= 0) return { days: '', clock: '' };
+  const days = parts.days === 0 ? '' : parts.days === 1 ? 'יום אחד' : parts.days === 2 ? 'יומיים' : `${parts.days} ימים`;
+  return { days, clock: `${pad2(parts.hours)}:${pad2(parts.minutes)}:${pad2(parts.seconds)}` };
+}
+
 const icsEscape = (s) => String(s ?? '')
   .replace(/\\/g, '\\\\')
   .replace(/;/g, '\\;')

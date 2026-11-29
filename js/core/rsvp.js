@@ -1,4 +1,4 @@
-import { ROLE_IDS } from './roles.js';
+import { rolesOf } from './roles.js';
 
 export const RSVP_LIMITS = Object.freeze({ nameMin: 2, nameMax: 40, guestsMin: 1, guestsMax: 4, noteMax: 120 });
 
@@ -51,28 +51,31 @@ export function clampGuests(value) {
 /**
  * @typedef {Object} RsvpValue
  * @property {string} name
- * @property {string} role
+ * @property {string[]} roles  everything this person plays (or just the no-instrument role)
+ * @property {string} role     first of `roles` — kept for RSVPs and sheets from before several were allowed
  * @property {number} guests
  * @property {string} phone
  * @property {string} note
  */
 
 /**
- * Validate raw form input.
- * @param {{ name?: unknown, role?: unknown, guests?: unknown, phone?: unknown, note?: unknown }} input
+ * Validate raw form input. Takes `roles` (several) or a single legacy `role`.
+ * @param {{ name?: unknown, roles?: unknown, role?: unknown, guests?: unknown, phone?: unknown, note?: unknown }} input
  * @returns {{ ok: boolean, errors: Record<string, string>, value: RsvpValue }}
  */
 export function validateRsvp(input) {
+  const roles = rolesOf(input);
   const value = {
     name: sanitizeText(input?.name, RSVP_LIMITS.nameMax),
-    role: ROLE_IDS.includes(String(input?.role)) ? String(input.role) : '',
+    roles,
+    role: roles[0] ?? '',
     guests: clampGuests(input?.guests),
     phone: normalizePhone(input?.phone),
     note: sanitizeText(input?.note, RSVP_LIMITS.noteMax)
   };
   const errors = {};
   if (value.name.length < RSVP_LIMITS.nameMin) errors.name = 'נא להזין שם (לפחות 2 תווים)';
-  if (!value.role) errors.role = 'בחרו על מה אתם עולים';
+  if (!value.roles.length) errors.role = 'בחרו על מה אתם עולים';
   if (!isValidPhone(value.phone)) errors.phone = 'מספר הטלפון לא נראה תקין';
   return { ok: Object.keys(errors).length === 0, errors, value };
 }

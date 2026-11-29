@@ -1,7 +1,7 @@
 /**
  * Lightweight confetti/spark canvas. The animation loop only runs while particles are alive.
  */
-const COLORS = ['#ffb547', '#ff4d6d', '#8b5cf6', '#4cc9f0', '#f5f5f7', '#2ee6a6'];
+const COLORS = ['#f3b25a', '#f8d7a4', '#fbf4e8', '#d9527a', '#7b63d4'];
 
 let canvas = null;
 let ctx = null;

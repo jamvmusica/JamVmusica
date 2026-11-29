@@ -1,41 +1,35 @@
 import { splitWords } from '../ui/dom.js';
 
+/*
+ * Scroll scenes. Motion here is slow and sparse: things are revealed by light
+ * (opacity) with a small, soft drift — nothing flies in.
+ */
 const pinned = (trigger, scrub = 0.8) => ({ trigger, start: 'top top', end: 'bottom bottom', scrub, invalidateOnRefresh: true });
 
 /**
- * Manifesto: words light up one by one as you scroll, over a slowly settling crowd photo.
+ * Hero: the room drifts slightly slower than the page as it scrolls away.
  * @param {{ gsap: any }} libs
- * @param {{ section: HTMLElement, text: HTMLElement, bg: HTMLElement }} parts
+ * @param {{ section: HTMLElement, photo: HTMLElement | null }} parts
  */
-export function initManifesto({ gsap }, { section, text, bg }) {
-  const words = splitWords(text);
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pinned(section, 0.6) });
-  tl.fromTo(bg, { scale: 1.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.5, duration: 1 }, 0)
-    .fromTo(words, { opacity: 0.12, y: 14 }, { opacity: 1, y: 0, duration: 0.12, stagger: 0.7 / words.length }, 0.1)
-    .fromTo(text, { scale: 1 }, { scale: 0.92, autoAlpha: 0, duration: 0.15, immediateRender: false }, 0.88);
+export function initHeroDrift({ gsap }, { section, photo }) {
+  if (!photo) return;
+  gsap.fromTo(photo, { yPercent: -4, scale: 1.1 }, {
+    yPercent: 5, scale: 1.1, ease: 'none',
+    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
+  });
 }
 
 /**
- * Event intro: fly *through* the date. A black layer with white text is multiplied over the
- * photo (white = window), then scaled around the centre of the "." glyph until the photo fills
- * the screen.
+ * Manifesto: the words come out of the dark as the paragraph crosses the screen (no pinning).
  * @param {{ gsap: any }} libs
- * @param {{ section: HTMLElement, mask: HTMLElement, getFocus: () => HTMLElement | null, img: HTMLElement, eyebrow: HTMLElement }} parts
+ * @param {{ section: HTMLElement, text: HTMLElement }} parts
  */
-export function initEventZoom({ gsap }, { section, mask, getFocus, img, eyebrow }) {
-  // Layout offsets ignore transforms, so this stays correct even while the mask is scaled.
-  const origin = () => {
-    const focus = getFocus();
-    if (!focus || focus.offsetParent !== mask) return '50% 50%';
-    const x = focus.offsetLeft + focus.offsetWidth / 2;
-    const y = focus.offsetTop + focus.offsetHeight * 0.74;
-    return `${x}px ${y}px`;
-  };
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pinned(section, 0.6) });
-  tl.fromTo(eyebrow, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -30, duration: 0.15, immediateRender: false }, 0.05)
-    .fromTo(mask, { scale: 1, transformOrigin: origin }, { scale: 60, transformOrigin: origin, duration: 0.75, ease: 'power3.in', immediateRender: false }, 0.1)
-    .fromTo(mask, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.1, immediateRender: false }, 0.78)
-    .fromTo(img, { scale: 1.35 }, { scale: 1, duration: 1 }, 0);
+export function initManifesto({ gsap }, { section, text }) {
+  const words = splitWords(text);
+  gsap.fromTo(words, { opacity: 0.16 }, {
+    opacity: 1, ease: 'none', stagger: 0.5,
+    scrollTrigger: { trigger: section, start: 'top 72%', end: 'center 42%', scrub: 0.6 },
+  });
 }
 
 /**
@@ -78,55 +72,7 @@ export function initStudioStack({ gsap }, { section, scene, layers, features, pr
 }
 
 /**
- * Horizontal instrument rail (RTL: cards overflow to the left, so the track moves right).
- * Each photo gets an inner parallax and a subtle depth scale based on distance from centre.
- * @param {{ gsap: any }} libs
- * @param {{ section: HTMLElement, viewport: HTMLElement, track: HTMLElement, progress: HTMLElement | null }} parts
- */
-export function initInstrumentRail({ gsap }, { section, viewport, track, progress }) {
-  const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-  const cards = Array.from(track.children);
-  const imgs = cards.map((card) => card.querySelector('img'));
-  const depth = () => {
-    const vw = window.innerWidth;
-    cards.forEach((card, i) => {
-      const r = card.getBoundingClientRect();
-      const p = Math.max(-1.2, Math.min(1.2, (r.left + r.width / 2 - vw / 2) / vw));
-      gsap.set(imgs[i], { xPercent: p * -14 });
-      gsap.set(card, { scale: 1 - Math.abs(p) * 0.06, rotationY: p * -6 });
-    });
-  };
-  const tween = gsap.fromTo(track, { x: 0 }, {
-    x: distance,
-    ease: 'none',
-    immediateRender: false,
-    scrollTrigger: {
-      ...pinned(section, 0.7),
-      onUpdate: (self) => {
-        if (progress) progress.style.transform = `scaleX(${self.progress})`;
-        depth();
-      },
-      onRefresh: depth
-    }
-  });
-  depth();
-
-  // Keyboard: tabbing to an off-screen card must move the *page* (the scrub), not the clipped container.
-  track.addEventListener('focusin', (e) => {
-    const card = e.target instanceof Element ? e.target.closest('.icard') : null;
-    const st = tween.scrollTrigger;
-    if (!card || !st) return;
-    viewport.scrollLeft = 0;
-    section.firstElementChild.scrollLeft = 0;
-    const fromRight = track.offsetWidth - (card.offsetLeft + card.offsetWidth);
-    const x = Math.min(distance(), Math.max(0, fromRight - (viewport.clientWidth - card.offsetWidth) / 2));
-    const ratio = distance() ? x / distance() : 0;
-    window.scrollTo(0, st.start + (st.end - st.start) * ratio);
-  });
-}
-
-/**
- * Generic reveals: [data-reveal] fade up once; finale headline rises char by char.
+ * Generic reveals: [data-reveal] comes up out of the dark once; finale headline rises char by char.
  * @param {{ gsap: any, ScrollTrigger: any }} libs
  * @param {{ finaleChars: HTMLElement[], finaleImg: HTMLElement | null, finale: HTMLElement | null }} parts
  */
@@ -134,7 +80,7 @@ export function initReveals({ gsap, ScrollTrigger }, { finaleChars, finaleImg, f
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 88%',
     once: true,
-    onEnter: (batch) => gsap.fromTo(batch, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08 })
+    onEnter: (batch) => gsap.fromTo(batch, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1.6, ease: 'power2.out', stagger: 0.14 })
   });
   if (finale && finaleChars.length) {
     gsap.fromTo(finaleChars, { yPercent: 110, rotate: 8, autoAlpha: 0 }, {

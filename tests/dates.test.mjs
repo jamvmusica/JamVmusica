@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseIsoDate, parseTime, formatDisplayDate, formatShortDate, hebrewWeekday,
-  eventStart, eventEnd, isEventPast, countdownParts, buildIcs
+  eventStart, eventEnd, isEventPast, countdownParts, countdownLabel, buildIcs
 } from '../js/core/dates.js';
 
 test('parseIsoDate accepts valid and rejects impossible dates', () => {
@@ -52,6 +52,16 @@ test('countdownParts splits and clamps', () => {
   );
   assert.equal(countdownParts(now, target).total, 0);
   assert.equal(countdownParts(null, now).days, 0);
+});
+
+test('countdownLabel words the days and pads the clock', () => {
+  const at = (days, hours, minutes, seconds) => ({ total: 1, days, hours, minutes, seconds });
+  assert.deepEqual(countdownLabel(at(6, 3, 4, 5)), { days: '6 ימים', clock: '03:04:05' });
+  assert.equal(countdownLabel(at(2, 0, 0, 0)).days, 'יומיים');
+  assert.equal(countdownLabel(at(1, 0, 0, 0)).days, 'יום אחד');
+  assert.deepEqual(countdownLabel(at(0, 23, 59, 9)), { days: '', clock: '23:59:09' });
+  assert.deepEqual(countdownLabel({ total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 }), { days: '', clock: '' });
+  assert.deepEqual(countdownLabel(null), { days: '', clock: '' });
 });
 
 test('buildIcs escapes text and uses CRLF', () => {

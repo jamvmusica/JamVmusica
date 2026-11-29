@@ -32,3 +32,53 @@ export const FALLBACK_ROLE_ID = 'party';
 export function findRole(id) {
   return ROLES.find((role) => role.id === id) ?? null;
 }
+
+/**
+ * Clean any role input into a list of known role ids: unique, in the canonical ROLES order.
+ * Accepts an array, a comma-separated string ("drums,vocals") or a single id.
+ * Someone who plays an instrument is not also listed as coming without one.
+ * @param {unknown} input
+ * @returns {string[]}
+ */
+export function normalizeRoles(input) {
+  const raw = (Array.isArray(input) ? input : String(input ?? '').split(',')).map((item) => String(item).trim());
+  const ids = ROLE_IDS.filter((id) => raw.includes(id));
+  const instruments = ids.filter((id) => id !== FALLBACK_ROLE_ID);
+  return instruments.length ? instruments : ids;
+}
+
+/**
+ * Roles of a stored or remote RSVP row. `roles` (several instruments) wins;
+ * rows saved before that existed only have a single `role`.
+ * @param {{ roles?: unknown, role?: unknown } | null | undefined} row
+ * @returns {string[]} may be empty when nothing valid was stored
+ */
+export function rolesOf(row) {
+  const list = normalizeRoles(row?.roles);
+  return list.length ? list : normalizeRoles(row?.role);
+}
+
+/**
+ * Add or remove one role from a selection.
+ * Picking "coming without an instrument" replaces any instruments, and the other way round.
+ * @param {unknown} roles current selection
+ * @param {string} id role to toggle
+ * @returns {string[]} new selection (never mutates the input)
+ */
+export function toggleRole(roles, id) {
+  const current = normalizeRoles(roles);
+  if (!ROLE_IDS.includes(id)) return current;
+  if (current.includes(id)) return current.filter((role) => role !== id);
+  if (id === FALLBACK_ROLE_ID) return [id];
+  return normalizeRoles([...current, id]);
+}
+
+/**
+ * Hebrew labels for a selection, e.g. "תופים · שירה".
+ * @param {unknown} roles
+ * @param {string} [separator]
+ * @returns {string}
+ */
+export function roleLabels(roles, separator = ' · ') {
+  return normalizeRoles(roles).map((id) => findRole(id)?.label ?? '').filter(Boolean).join(separator);
+}
