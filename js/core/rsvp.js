@@ -1,0 +1,119 @@
+import { ROLE_IDS } from './roles.js';
+
+export const RSVP_LIMITS = Object.freeze({ nameMin: 2, nameMax: 40, guestsMin: 1, guestsMax: 4, noteMax: 120 });
+
+/**
+ * Trim, collapse whitespace, strip control characters and clip to max length.
+ * @param {unknown} value
+ * @param {number} max
+ * @returns {string}
+ */
+export function sanitizeText(value, max) {
+  return String(value ?? '')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F‎‏‪-‮]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+/**
+ * Keep digits and a single leading "+".
+ * @param {unknown} raw
+ * @returns {string}
+ */
+export function normalizePhone(raw) {
+  const str = String(raw ?? '').trim();
+  const digits = str.replace(/\D/g, '');
+  if (!digits) return '';
+  return str.startsWith('+') ? `+${digits}` : digits;
+}
+
+/**
+ * Empty is allowed (phone is optional).
+ * @param {string} phone normalized phone
+ * @returns {boolean}
+ */
+export function isValidPhone(phone) {
+  return phone === '' || /^\+?\d{9,13}$/.test(phone);
+}
+
+/**
+ * @param {unknown} value
+ * @returns {number} integer clamped to the allowed guests range
+ */
+export function clampGuests(value) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return RSVP_LIMITS.guestsMin;
+  return Math.min(RSVP_LIMITS.guestsMax, Math.max(RSVP_LIMITS.guestsMin, n));
+}
+
+/**
+ * @typedef {Object} RsvpValue
+ * @property {string} name
+ * @property {string} role
+ * @property {number} guests
+ * @property {string} phone
+ * @property {string} note
+ */
+
+/**
+ * Validate raw form input.
+ * @param {{ name?: unknown, role?: unknown, guests?: unknown, phone?: unknown, note?: unknown }} input
+ * @returns {{ ok: boolean, errors: Record<string, string>, value: RsvpValue }}
+ */
+export function validateRsvp(input) {
+  const value = {
+    name: sanitizeText(input?.name, RSVP_LIMITS.nameMax),
+    role: ROLE_IDS.includes(String(input?.role)) ? String(input.role) : '',
+    guests: clampGuests(input?.guests),
+    phone: normalizePhone(input?.phone),
+    note: sanitizeText(input?.note, RSVP_LIMITS.noteMax)
+  };
+  const errors = {};
+  if (value.name.length < RSVP_LIMITS.nameMin) errors.name = 'נא להזין שם (לפחות 2 תווים)';
+  if (!value.role) errors.role = 'בחרו על מה אתם עולים';
+  if (!isValidPhone(value.phone)) errors.phone = 'מספר הטלפון לא נראה תקין';
+  return { ok: Object.keys(errors).length === 0, errors, value };
+}
+
+/**
+ * Deterministic short serial for a pass (djb2 hash, base36).
+ * @param {string} name
+ * @param {string} eventKey
+ * @returns {string} e.g. "JM-4F2K9Q"
+ */
+export function rsvpSerial(name, eventKey) {
+  const input = `${eventKey}|${name}`;
+  let hash = 5381;
+  for (let i = 0; i < input.length; i += 1) {
+    hash = ((hash << 5) + hash + input.charCodeAt(i)) >>> 0;
+  }
+  return `JM-${hash.toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
+}
+
+/**
+ * @param {number} guests
+ * @param {number} price
+ * @returns {number}
+ */
+export function totalPrice(guests, price) {
+  const p = Number(price);
+  return clampGuests(guests) * (Number.isFinite(p) && p > 0 ? p : 0);
+}
+
+/**
+ * WhatsApp share text.
+ * @param {{ rsvp: RsvpValue, event: { title: string, venue: string }, dateLabel: string, roleLabel: string, price: number }} args
+ * @returns {string}
+ */
+export function buildShareText({ rsvp, event, dateLabel, roleLabel, price }) {
+  const total = totalPrice(rsvp.guests, price);
+  return [
+    `אישרתי הגעה ל${event.title} 🎸`,
+    `📅 ${dateLabel} · 📍 ${event.venue}`,
+    `${rsvp.name} — ${roleLabel}${rsvp.guests > 1 ? ` (+${rsvp.guests - 1})` : ''}`,
+    total > 0 ? `₪${total}` : '',
+    'נתראה על הבמה!'
+  ].filter(Boolean).join('\n');
+}

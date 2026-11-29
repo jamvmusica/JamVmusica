@@ -1,0 +1,66 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  sanitizeText, normalizePhone, isValidPhone, clampGuests, validateRsvp,
+  rsvpSerial, totalPrice, buildShareText
+} from '../js/core/rsvp.js';
+import { findRole, ROLE_IDS } from '../js/core/roles.js';
+
+test('sanitizeText trims, collapses and strips control/bidi chars', () => {
+  assert.equal(sanitizeText('  שלום \n\t עולם‮ ', 50), 'שלום עולם');
+  assert.equal(sanitizeText('abcdef', 3), 'abc');
+  assert.equal(sanitizeText(null, 5), '');
+});
+
+test('phone normalization and validation', () => {
+  assert.equal(normalizePhone('050-123 4567'), '0501234567');
+  assert.equal(normalizePhone('+972 50 123 4567'), '+972501234567');
+  assert.equal(normalizePhone(''), '');
+  assert.ok(isValidPhone(''));
+  assert.ok(isValidPhone('0501234567'));
+  assert.ok(!isValidPhone('123'));
+});
+
+test('clampGuests keeps 1..4', () => {
+  assert.equal(clampGuests(0), 1);
+  assert.equal(clampGuests(9), 4);
+  assert.equal(clampGuests('2'), 2);
+  assert.equal(clampGuests('x'), 1);
+});
+
+test('validateRsvp reports field errors', () => {
+  const bad = validateRsvp({ name: ' א ', role: 'kazoo', phone: '12' });
+  assert.equal(bad.ok, false);
+  assert.deepEqual(Object.keys(bad.errors).sort(), ['name', 'phone', 'role']);
+
+  const good = validateRsvp({ name: 'עומר לוי', role: 'drums', guests: 2, phone: '050-1234567', note: ' Superstition ' });
+  assert.equal(good.ok, true);
+  assert.deepEqual(good.value, { name: 'עומר לוי', role: 'drums', guests: 2, phone: '0501234567', note: 'Superstition' });
+});
+
+test('rsvpSerial is deterministic and formatted', () => {
+  const a = rsvpSerial('עומר', '2026-12-06');
+  assert.equal(a, rsvpSerial('עומר', '2026-12-06'));
+  assert.notEqual(a, rsvpSerial('דנה', '2026-12-06'));
+  assert.match(a, /^JM-[0-9A-Z]{6}$/);
+});
+
+test('totalPrice and share text', () => {
+  assert.equal(totalPrice(3, 100), 300);
+  assert.equal(totalPrice(2, -5), 0);
+  const text = buildShareText({
+    rsvp: { name: 'עומר', role: 'drums', guests: 2, phone: '', note: '' },
+    event: { title: 'ג׳אםהולדת לגלית', venue: 'אולפני ג׳וי' },
+    dateLabel: '06.12.2026',
+    roleLabel: 'תופים',
+    price: 100
+  });
+  assert.match(text, /עומר — תופים \(\+1\)/);
+  assert.match(text, /₪200/);
+});
+
+test('roles lookup', () => {
+  assert.equal(findRole('keys').label, 'קלידים');
+  assert.equal(findRole('nope'), null);
+  assert.ok(ROLE_IDS.includes('party'));
+});

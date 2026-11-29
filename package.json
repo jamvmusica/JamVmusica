@@ -1,0 +1,12 @@
+{
+  "name": "jamusica",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ג׳אםוזיקה — אתר ניהול ג׳אמים של חברים (GitHub Pages, ללא build)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/dates.test.mjs tests/rsvp.test.mjs tests/lineup-config.test.mjs",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=js/core/** --test-coverage-include=js/config.js tests/dates.test.mjs tests/rsvp.test.mjs tests/lineup-config.test.mjs",
+    "serve": "npx --yes serve -l 5173 ."
+  }
+}
