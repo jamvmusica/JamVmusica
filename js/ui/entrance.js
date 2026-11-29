@@ -26,7 +26,7 @@ function act(role, names, { celebrant, own }) {
     el('span', { class: 'act__names' }, filled
       ? names.slice(0, 4).map((name) => el('span', { class: 'act__who' }, [
         el('span', { class: `act__name${isCelebrant(name, celebrant) ? ' is-star' : ''}`, text: name }),
-        isCelebrant(name, celebrant) ? el('span', { class: 'act__tag act__tag--star', text: '🎂 יום הולדת' }) : null,
+        isCelebrant(name, celebrant) ? el('span', { class: 'act__tag act__tag--star', text: 'יום הולדת' }) : null,
         own && sameName(name, own.name) ? el('span', { class: 'act__tag', text: 'את/ה' }) : null,
       ]))
       : [el('span', { class: 'act__name is-open', text: 'פנוי · אולי את/ה?' })]),

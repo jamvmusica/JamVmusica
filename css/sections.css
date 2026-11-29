@@ -145,6 +145,7 @@ html:not(.motion) .studio__price { position: static; margin-top: 3rem; }
   scrollbar-width: none;
   padding-block: 18px 28px;
   touch-action: pan-x pan-y;
+  mask-image: linear-gradient(to left, #000 0, #000 calc(100% - 56px), transparent);
 }
 .rail__viewport::-webkit-scrollbar { display: none; }
 .rail__track { display: flex; gap: clamp(18px, 3vw, 36px); width: max-content; margin: 0; padding: 8px var(--gutter) 18px; list-style: none; }
@@ -276,8 +277,9 @@ html:not(.motion) .studio__price { position: static; margin-top: 3rem; }
 .reel-btn:disabled { opacity: 0.28; }
 .reel {
   position: relative;
-  height: clamp(420px, 52vw, 540px);
+  height: clamp(420px, 50vw, 520px);
   margin-top: 0.2rem;
+  overflow: hidden;
   touch-action: pan-y;
   cursor: grab;
   outline: none;
@@ -287,9 +289,9 @@ html:not(.motion) .studio__price { position: static; margin-top: 3rem; }
 .reel__track { position: relative; height: 100%; margin: 0; padding: 0; list-style: none; }
 .card {
   position: absolute;
-  top: 28px;
-  inset-inline-start: clamp(28px, 14vw, 180px);
-  width: min(420px, 78vw);
+  top: 24px;
+  inset-inline-start: max(var(--gutter), calc((100% - min(1200px, 100% - 2 * var(--gutter))) / 2));
+  width: min(400px, 72vw);
   transform-origin: 100% 110%;
 }
 .reel.is-snap .card { transition: transform 0.62s var(--ease), opacity 0.35s ease; }

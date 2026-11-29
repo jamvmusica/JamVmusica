@@ -61,6 +61,7 @@ export function renderEventPanel(config) {
   setText('eventTag', event.tag);
   setText('eventTitle', event.title);
   setText('eventDesc', event.description);
+  document.getElementById('eventDesc')?.toggleAttribute('hidden', !String(event.description || '').trim());
   setText('eventWhen', `${hebrewWeekday(event.isoDate)} · ${dateLabel} · ${event.time}`);
   setText('eventWhere', event.venue);
   setText('portalKicker', `${hebrewWeekday(event.isoDate)} · ${event.time}`);

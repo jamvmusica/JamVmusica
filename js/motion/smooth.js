@@ -114,7 +114,11 @@ function holdFields(lenis) {
  */
 export function scrollToTarget(lenis, target) {
   if (lenis) {
-    lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : -76, duration: 0.9, force: true, easing: (t) => 1 - (1 - t) ** 3 });
+    const distance = typeof target === 'number'
+      ? Math.abs(target - window.scrollY)
+      : Math.abs(target.getBoundingClientRect().top - 76);
+    const duration = Math.min(1.8, Math.max(0.55, distance / 1400));
+    lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : -76, duration, force: true, easing: (t) => 1 - (1 - t) ** 3 });
     return;
   }
   if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'smooth' });

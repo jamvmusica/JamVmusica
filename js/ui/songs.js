@@ -59,11 +59,11 @@ function bindReel(reel) {
     list.forEach((card, i) => {
       const d = i - index;
       const passed = d < 0;
-      const x = passed ? d * 170 : -d * spread;
-      const y = passed ? -d * 6 : d * 14;
-      const rot = passed ? d * 11 : -d * 7.4;
-      const scale = 1 - Math.min(Math.abs(d), 3) * 0.04;
-      const hidden = d > 4.15 || d < -1.2;
+      const x = passed ? d * 150 : -d * spread;
+      const y = passed ? -d * 4 : Math.min(d, 3) * 8;
+      const rot = passed ? d * 10 : -d * 6.5;
+      const scale = 1 - Math.min(Math.abs(d), 3) * 0.035;
+      const hidden = d > 3.15 || d < -1.15;
       card.style.zIndex = String(100 - Math.round(Math.abs(d) * 20));
       card.style.opacity = hidden ? '0' : String(1 - Math.max(0, d - 3) * 0.35);
       card.style.pointerEvents = hidden ? 'none' : 'auto';

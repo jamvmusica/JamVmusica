@@ -52,7 +52,7 @@ function row(role, info, { celebrant, ownName }) {
     ]),
     el('span', { class: 'poster__count' }, [
       el('span', { class: 'poster__count-num', dir: 'ltr', text: String(info.count) }),
-      info.count > 1 ? el('span', { class: 'poster__count-label', text: 'אנשים' }) : null,
+      info.count > 1 ? el('span', { class: 'poster__count-label', text: 'אנשים' }) : info.count === 1 ? el('span', { class: 'poster__count-label', text: 'אדם אחד' }) : null,
     ]),
   ]);
 }
