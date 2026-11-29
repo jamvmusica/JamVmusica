@@ -75,15 +75,15 @@
       </div>
       <div class="container hero__inner">
         <div class="hero__brand">
-          <p class="eyebrow hero__eyebrow">ג׳אם של חברים</p>
           <h1 class="hero__title" id="heroTitle">ג׳אםוזיקה</h1>
           <p class="hero__tagline">בלי תורות. בלי רשימות. <span>רק במה אחת.</span></p>
         </div>
         <div class="hero__next">
+          <p class="num hero__date" id="heroDate"></p>
           <div class="hero__event">
             <p class="hero__label" id="heroLabel">הג׳אם הקרוב</p>
             <p class="hero__event-title" id="heroEventTitle"></p>
-            <p class="hero__when"><span class="num hero__date" id="heroDate"></span><span id="heroWhen"></span></p>
+            <p class="hero__when" id="heroWhen"></p>
             <p class="hero__where" id="heroWhere"></p>
           </div>
           <div class="hero__actions">
@@ -100,7 +100,7 @@
     <!-- ============ 2. EVENT ============ -->
     <section class="event" id="event" aria-labelledby="eventTitle">
       <div class="container event__layout">
-        <div class="event__info" data-reveal>
+        <div class="event__info">
           <p class="tag" id="eventTag"></p>
           <h2 class="event__title" id="eventTitle"></h2>
           <p class="event__desc" id="eventDesc"></p>
@@ -168,7 +168,7 @@
           <h2 class="h2" id="stageTitle">מי כבר על הבמה?</h2>
           <p class="stage__lead" id="stageLead"></p>
           <p class="stage__hint" id="stageHint">
-            <span id="stageHintText">לחצו על עמדה כדי לבחור אותה.</span>
+            <span id="stageHintText">בכל עמדה יש מקום לכמה נגנים. לחצו כדי לבחור.</span>
             <button class="textlink" id="stageSound" type="button" data-sound-toggle aria-pressed="false"><span data-sound-label>הפעלת סאונד</span></button>
           </p>
         </header>
@@ -207,14 +207,12 @@
             <figure class="layer"><img src="assets/img/layer-mixer.jpg" alt="" loading="lazy" decoding="async"><span class="layer__num" dir="ltr">01</span></figure>
             <figure class="layer"><img src="assets/img/layer-stage.jpg" alt="" loading="lazy" decoding="async"><span class="layer__num" dir="ltr">02</span></figure>
             <figure class="layer"><img src="assets/img/layer-record.jpg" alt="" loading="lazy" decoding="async"><span class="layer__num" dir="ltr">03</span></figure>
-            <figure class="layer"><img src="assets/img/layer-drinks.jpg" alt="" loading="lazy" decoding="async"><span class="layer__num" dir="ltr">04</span></figure>
           </div>
         </div>
         <ol class="features">
           <li class="feature"><span class="feature__num" dir="ltr">01</span><h3>סאונדמן צמוד</h3><p>מישהו שדואג שתישמעו מעולה. אתם רק מנגנים.</p></li>
           <li class="feature"><span class="feature__num" dir="ltr">02</span><h3>ציוד במה מלא</h3><p>מגברים, תופים, קלידים ומיקרופונים — מחכים מחוברים.</p></li>
           <li class="feature"><span class="feature__num" dir="ltr">03</span><h3>הקלטת מולטי־טראק</h3><p>כל הערב נקלט ערוץ־ערוץ. הרגע שלכם נשמר.</p></li>
-          <li class="feature"><span class="feature__num" dir="ltr">04</span><h3>דרינק ראשון עלינו</h3><p>כי ג׳אם טוב מתחיל בלחיים.</p></li>
         </ol>
         <p class="studio__price">הכל כלול. <strong id="studioPriceValue" dir="ltr">₪100</strong> למשתתף.</p>
       </div>

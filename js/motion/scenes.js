@@ -9,14 +9,29 @@ const pinned = (trigger, scrub = 0.8) => ({ trigger, start: 'top top', end: 'bot
 /**
  * Hero: the room drifts slightly slower than the page as it scrolls away.
  * @param {{ gsap: any }} libs
- * @param {{ section: HTMLElement, photo: HTMLElement | null }} parts
+ * The date grows as the hero scrolls away, and the event opens out of it.
+ * @param {{ section: HTMLElement, photo: HTMLElement | null, date: HTMLElement | null, event: HTMLElement | null }} parts
  */
-export function initHeroDrift({ gsap }, { section, photo }) {
-  if (!photo) return;
-  gsap.fromTo(photo, { yPercent: -4, scale: 1.1 }, {
-    yPercent: 5, scale: 1.1, ease: 'none',
-    scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
-  });
+export function initHeroDrift({ gsap }, { section, photo, date, event }) {
+  if (photo) {
+    gsap.fromTo(photo, { yPercent: -4, scale: 1.1 }, {
+      yPercent: 5, scale: 1.1, ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
+  if (date) {
+    gsap.fromTo(date, { scale: 1 }, {
+      scale: 1.18, ease: 'none', transformOrigin: '50% 80%',
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
+  const eventBody = event?.querySelector('.event__info');
+  if (eventBody) {
+    gsap.fromTo(eventBody, { autoAlpha: 0.15, y: 36 }, {
+      autoAlpha: 1, y: 0, ease: 'none',
+      scrollTrigger: { trigger: event, start: 'top 92%', end: 'top 42%', scrub: true },
+    });
+  }
 }
 
 /**

@@ -42,7 +42,6 @@
 .hero__inner { display: grid; grid-template-rows: 1fr auto; gap: clamp(16px, 3svh, 28px); min-width: 0; }
 .hero__brand { align-self: end; min-width: 0; }
 .hero__brand > * { animation: lightUp 1.8s var(--ease-soft) both; }
-.hero__eyebrow { margin-bottom: 0.2rem; animation-delay: 0.15s; }
 .hero__title {
   margin: 0;
   font-family: var(--serif);
@@ -58,15 +57,25 @@
 .hero__tagline { margin: 0.5rem 0 0; color: var(--fg-2); font-size: clamp(1.05rem, 4.6vw, 1.5rem); font-weight: 400; line-height: 1.35; animation-delay: 0.55s; }
 .hero__tagline span { display: block; color: var(--fg); font-weight: 600; white-space: nowrap; }
 
-.hero__next { display: grid; gap: clamp(14px, 2.4svh, 22px); padding-top: clamp(14px, 2.4svh, 22px); border-top: 1px solid var(--line); animation: lightUp 1.8s var(--ease-soft) 0.8s both; }
-.hero__event { display: grid; gap: 0.15rem; min-width: 0; }
+.hero__next { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0.8rem 1.1rem; padding-top: clamp(14px, 2.4svh, 22px); border-top: 1px solid var(--line); animation: lightUp 1.8s var(--ease-soft) 0.8s both; }
+.hero__date {
+  margin: 0;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--fg);
+  font-size: clamp(3.4rem, 16vw, 5.6rem);
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  text-shadow: 0 0 40px rgba(var(--amber-rgb), 0.35);
+}
+.hero__event { display: grid; gap: 0.1rem; min-width: 0; align-self: center; }
 .hero__event p { margin: 0; }
-.hero__label { color: var(--amber); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; }
-.hero__event-title { font-family: var(--serif); font-size: clamp(1.55rem, 6.4vw, 2.3rem); font-weight: 600; line-height: 1.15; }
-.hero__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; font-weight: 500; }
-.hero__date { color: var(--amber); font-size: 1.25rem; font-weight: 700; }
-.hero__where { color: var(--fg-2); font-size: 0.95rem; }
-.hero__actions { display: grid; gap: 0.35rem; }
+.hero__label { color: var(--amber); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; }
+.hero__event-title { font-family: var(--serif); font-size: clamp(1.15rem, 4.6vw, 1.7rem); font-weight: 600; line-height: 1.15; }
+.hero__when { color: var(--fg-2); font-size: 0.95rem; font-weight: 500; }
+.hero__where { color: var(--fg-2); font-size: 0.9rem; }
+.hero__actions { grid-column: 1 / -1; display: grid; gap: 0.35rem; }
 .hero__sound {
   display: inline-flex;
   align-items: center;
@@ -87,8 +96,9 @@
 .hero__sound.is-on { color: var(--amber); }
 
 /* short phones: tighten, never push the button below the fold */
-@media (max-height: 620px) and (max-width: 899px) {
-  .hero__title { font-size: clamp(3.2rem, 18vw, 5rem); }
+@media (max-height: 700px) and (max-width: 899px) {
+  .hero__title { font-size: clamp(3rem, 16vw, 4.4rem); }
+  .hero__date { font-size: clamp(2.8rem, 13vw, 4rem); }
   .hero__where { display: none; }
 }
 
@@ -114,14 +124,11 @@
   .hero__title { font-size: clamp(7rem, 14.2vw, 14.5rem); line-height: 0.98; }
   .hero__tagline { margin-top: 1rem; font-size: clamp(1.4rem, 2vw, 1.9rem); }
   .hero__tagline span { display: inline; }
-  .hero__next { grid-template-columns: 1fr auto; align-items: end; gap: 2rem; padding-top: 1.6rem; }
-  .hero__event { grid-template-columns: auto auto 1fr; align-items: baseline; gap: 0.2rem 2.4rem; }
-  .hero__label { grid-column: 1 / -1; }
-  .hero__event-title { font-size: clamp(1.8rem, 2.6vw, 2.5rem); }
-  .hero__when { font-size: 1.1rem; }
-  .hero__date { font-size: 1.5rem; }
-  .hero__where { font-size: 1.05rem; }
-  .hero__actions { grid-auto-flow: column; align-items: center; gap: 0.6rem; }
+  .hero__next { grid-template-columns: auto 1fr auto; align-items: end; gap: 2rem 2.6rem; padding-top: 1.6rem; }
+  .hero__date { grid-row: auto; font-size: clamp(5.5rem, 8vw, 8.5rem); }
+  .hero__event-title { font-size: clamp(1.6rem, 2.2vw, 2.2rem); }
+  .hero__when, .hero__where { font-size: 1.05rem; }
+  .hero__actions { grid-column: auto; grid-auto-flow: column; align-items: center; gap: 0.6rem; }
   .hero__sound { order: -1; }
 }
 

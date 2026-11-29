@@ -37,7 +37,7 @@ function initMotion() {
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
 
-  initHeroDrift(libs, { section: $('#hero'), photo: $('.hero__photo img') });
+  initHeroDrift(libs, { section: $('#hero'), photo: $('.hero__photo img'), date: $('#heroDate'), event: $('#event') });
   initScrollFilm(libs, { section: $('#film'), canvas: $('#filmCanvas'), film: config.film });
   initManifesto(libs, { section: $('#manifesto'), text: $('#manifestoText') });
   initStudioStack(libs, { section: $('#studio'), scene: $('.stack__scene'), layers: $$('.layer'), features: $$('.feature'), price: $('.studio__price') });

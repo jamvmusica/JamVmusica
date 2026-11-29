@@ -108,8 +108,8 @@ html:not(.motion) .studio__pin { position: relative; display: block; height: aut
 .feature h3 { margin: 0.2rem 0 0.3rem; font-size: clamp(1.5rem, 3vw, 2.4rem); font-weight: 900; letter-spacing: -0.03em; }
 .feature p { margin: 0; color: var(--fg-2); }
 .feature__num { font-family: var(--mono); color: var(--amber); font-size: 0.85rem; font-weight: 700; }
-.studio__price { position: absolute; inset-inline: 0; bottom: 7svh; margin: 0; text-align: center; font-size: clamp(1.5rem, 3.4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
-.studio__price strong { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.studio__price { position: absolute; inset-inline: 0; bottom: 7svh; margin: 0; text-align: center; color: var(--fg-3); font-size: 0.95rem; font-weight: 500; }
+.studio__price strong { color: inherit; font-weight: 500; }
 .motion .feature, .motion .studio__price { visibility: hidden; }
 html:not(.motion) .stack { display: none; }
 html:not(.motion) .features { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3rem; }

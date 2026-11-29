@@ -23,18 +23,18 @@ const ORDER = ['drums', 'bass', 'keys', 'guitar', 'vocals', 'winds', 'party'];
 const STEM = { drums: 'drums', bass: 'bass', keys: 'keys', guitar: 'guitar', vocals: 'vox', winds: 'lead', party: 'perc' };
 const LEVEL = { drums: 1, bass: 1, keys: 0.8, guitar: 0.7, vox: 0.6, lead: 0.7, perc: 0.8 };
 const BEAT_MS = 60000 / BPM;
-const MAX_NAMES = 6;
+const MAX_NAMES = 8;
 const INSTRUMENT_COUNT = ROLES.filter((role) => role.instrument).length;
 
 /** A quiet invitation on each empty position. */
 const INVITE = Object.freeze({
-  drums: 'מי מחזיק את הקצב?',
-  bass: 'מי על הבס?',
-  keys: 'מי על הקלידים?',
-  guitar: 'מי מביא גיטרה?',
-  vocals: 'מי לוקח מיקרופון?',
-  winds: 'סקסופון? חצוצרה?',
-  party: 'בלי כלי? יש מקום גם מול הבמה.',
+  drums: 'יש מקום לכמה מתופפים',
+  bass: 'יש מקום לכמה נגני בס',
+  keys: 'יש מקום לכמה קלידנים',
+  guitar: 'יש מקום לכמה גיטריסטים',
+  vocals: 'יש מקום לכמה זמרים',
+  winds: 'יש מקום לכמה כלי נשיפה',
+  party: 'בלי כלי? יש מקום לכולם מול הבמה.',
 });
 
 const num = (value) => el('span', { class: 'num', text: String(value) });
@@ -53,8 +53,9 @@ function icon(id) {
 
 function buildSpot(role) {
   const names = el('ul', { class: 'spot__names' });
+  const count = el('span', { class: 'spot__count num', hidden: true });
   const button = el('button', { class: 'spot__btn', type: 'button', 'aria-pressed': 'false', 'data-role': role.id }, [
-    el('span', { class: 'spot__ring' }, [icon(role.id)]),
+    el('span', { class: 'spot__ring' }, [icon(role.id), count]),
     el('span', { class: 'spot__label', text: role.label }),
   ]);
   const node = el('li', { class: `spot${role.instrument ? '' : ' spot--room'}`, 'data-role': role.id }, [
@@ -66,7 +67,7 @@ function buildSpot(role) {
       el('p', { class: 'spot__picked', text: 'הבחירה שלך' }),
     ]),
   ]);
-  return { node, button, names };
+  return { node, button, names, count };
 }
 
 /** "3 אישורי הגעה (5 עם האורחים) · 4 מתוך 6 עמדות מאוישות" — numbers isolated so they read correctly in RTL. */
@@ -118,9 +119,10 @@ export function initStage({ getConfig }) {
 
   function renderHint() {
     const sound = isSoundOn();
+    const room = 'בכל עמדה יש מקום לכמה נגנים. ';
     hintText.textContent = past()
-      ? 'לחצו על עמדה כדי לשמוע אותה.'
-      : sound ? 'לחצו על עמדה כדי לשמוע אותה ולבחור אותה.' : 'לחצו על עמדה כדי לבחור אותה. רוצים גם לשמוע אותה?';
+      ? `${room}לחצו על עמדה כדי לשמוע אותה.`
+      : sound ? `${room}לחצו כדי לשמוע ולבחור.` : `${room}לחצו כדי לבחור. רוצים גם לשמוע?`;
     hintSound.hidden = sound;
   }
 
@@ -156,7 +158,11 @@ export function initStage({ getConfig }) {
       ]));
       if (extra > 0) items.push(el('li', { class: 'spot__more num', text: `+${extra}` }));
       spots[id].names.replaceChildren(...items);
+      const many = info.count > 1;
+      spots[id].count.hidden = !many;
+      spots[id].count.textContent = String(info.count);
       spots[id].node.classList.toggle('is-filled', info.count > 0);
+      spots[id].node.classList.toggle('is-shared', many);
       spots[id].node.classList.toggle('is-mine', Boolean(mine?.name) && rolesOf(mine).includes(id)); // already confirmed here
     });
 
