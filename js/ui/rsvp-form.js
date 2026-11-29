@@ -68,7 +68,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
       name,
       roleLabel: findRole(state.role)?.label ?? '',
       guests: state.guests,
-      total: totalPrice(state.guests, event.price),
+      total: 0,
       eventTitle: event.title,
       dateLabel: formatDisplayDate(event.isoDate),
       venue: event.venue,
@@ -77,9 +77,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
   };
 
   const sync = () => {
-    const cfg = getConfig();
     guestsOut.textContent = String(state.guests);
-    document.getElementById('rsvpTotal').textContent = `₪${totalPrice(state.guests, cfg.featuredEvent.price)}`;
     chips.querySelectorAll('[role="radio"]').forEach((chip) => {
       const on = chip.getAttribute('data-role') === state.role;
       chip.setAttribute('aria-checked', String(on));
@@ -187,7 +185,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
       event: cfg.featuredEvent,
       dateLabel: formatDisplayDate(cfg.featuredEvent.isoDate),
       roleLabel: findRole(result.value.role)?.label ?? '',
-      price: cfg.featuredEvent.price
+      price: 0
     });
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   });
