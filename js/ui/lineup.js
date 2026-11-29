@@ -5,10 +5,10 @@ import { el } from './dom.js';
 import { updateInstrumentCounts } from './instruments.js';
 
 const FETCH_TIMEOUT_MS = 8000;
-const MAX_NAMES = 4;
+const MAX_NAMES = 6;
 
 /**
- * GET the RSVP list from the Google Apps Script web app (returns first names + roles only).
+ * GET the RSVP list from the Google Apps Script web app (names + roles; phones never leave the sheet).
  * @param {string} url
  * @param {string} eventKey
  * @returns {Promise<unknown[]>}
@@ -30,20 +30,35 @@ export async function fetchRemoteLineup(url, eventKey) {
   }
 }
 
-function slot(role, info) {
-  const extra = info.names.length - MAX_NAMES;
-  const names = info.names.slice(0, MAX_NAMES).join(' · ') + (extra > 0 ? ` +${extra}` : '');
-  return el('li', { class: `slot${info.count > 0 ? ' is-filled' : ''}` }, [
-    el('div', { class: 'slot__img' }, [el('img', { src: role.image, alt: '', loading: 'lazy' })]),
-    el('div', { class: 'slot__body' }, [
-      el('span', { class: 'slot__label', text: role.label }),
-      el('span', { class: 'slot__names', text: info.count > 0 ? names : 'מחכה לך' })
-    ]),
-    el('span', { class: 'slot__count', dir: 'ltr', text: String(info.count) })
+/** One festival-poster row: real photo, role, and the musicians' names in big condensed type. */
+function row(role, info, { celebrant, ownName }) {
+  const shown = info.names.slice(0, MAX_NAMES);
+  const extra = info.names.length - shown.length;
+  const names = shown.length
+    ? shown.flatMap((name, i) => [
+      i ? el('span', { class: 'poster__sep', 'aria-hidden': 'true', text: '·' }) : null,
+      el('span', {
+        class: `poster__name${celebrant && name.includes(celebrant) ? ' is-star' : ''}${ownName && name.toLowerCase() === ownName ? ' is-you' : ''}`,
+        text: name,
+      }),
+      celebrant && name.includes(celebrant) ? el('span', { class: 'poster__tag', text: '🎂 יום הולדת' }) : null,
+    ])
+    : [el('span', { class: 'poster__name is-open', text: role.instrument ? 'מחכה לך' : 'עוד מקום בקהל' })];
+  return el('li', { class: `poster__row${info.count ? ' is-filled' : ''}`, 'data-role': role.id }, [
+    el('span', { class: 'poster__img', 'aria-hidden': 'true' }, [el('img', { src: role.image, alt: '', loading: 'lazy', decoding: 'async' })]),
+    el('span', { class: 'poster__role' }, [el('span', { class: 'poster__latin', dir: 'ltr', text: role.latin }), role.label]),
+    el('span', { class: 'poster__names' }, [...names, extra > 0 ? el('span', { class: 'poster__more', text: `+${extra}` }) : null]),
+    el('span', { class: 'poster__count', dir: 'ltr', text: String(info.count) }),
   ]);
 }
 
 let requestSeq = 0;
+let lastSummary = null;
+
+/** Latest lineup (remote + this device), or a local-only one before the first fetch resolves. */
+export function getLineupSummary(config) {
+  return lastSummary ?? summarizeLineup(withOwnRsvp([], loadOwnRsvp(config.featuredEvent.isoDate)));
+}
 
 function animateNumber(node, value, gsap) {
   if (!node) return;
@@ -67,10 +82,13 @@ export async function refreshLineup(config, gsap) {
   if (seq !== requestSeq) return null; // a newer refresh started meanwhile — drop this stale result
   const rows = withOwnRsvp(remote, loadOwnRsvp(eventKey));
   const summary = summarizeLineup(rows);
+  lastSummary = summary;
   const instruments = ROLES.filter((r) => r.instrument).length;
 
   const grid = document.getElementById('lineupGrid');
-  grid?.replaceChildren(...ROLES.map((role) => slot(role, summary.byRole[role.id])));
+  const own = loadOwnRsvp(eventKey);
+  const ctx = { celebrant: config.featuredEvent.celebrant, ownName: own?.name ? String(own.name).trim().toLowerCase() : '' };
+  grid?.replaceChildren(...ROLES.map((role) => row(role, summary.byRole[role.id], ctx)));
   animateNumber(document.getElementById('statPeople'), summary.total, gsap);
   animateNumber(document.getElementById('statRoles'), summary.coveredRoles, gsap);
   const rolesOf = document.getElementById('statRolesOf');
@@ -80,7 +98,7 @@ export async function refreshLineup(config, gsap) {
   const note = document.getElementById('lineupNote');
   if (note) {
     note.textContent = config.googleSheetsWebhookUrl
-      ? 'הרשימה מתעדכנת בזמן אמת מכל אישורי ההגעה. מוצגים שמות פרטיים בלבד.'
+      ? 'הרשימה מתעדכנת מכל אישורי ההגעה — כל מי שנכנס לאתר רואה מי בא ועל מה.'
       : 'הרשימה המלאה תופיע כאן ברגע שהמארגנים יחברו את גיליון האישורים.';
   }
   return summary;

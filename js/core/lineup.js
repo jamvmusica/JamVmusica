@@ -3,11 +3,22 @@ import { sanitizeText, clampGuests } from './rsvp.js';
 
 /**
  * @param {unknown} name
- * @returns {string} first word of the name (privacy: no surnames on the public lineup)
+ * @returns {string} first word of the name (for greetings)
  */
 export function firstName(name) {
   return sanitizeText(name, 40).split(' ')[0] ?? '';
 }
+
+/**
+ * Name as shown on the public lineup (full name, cleaned).
+ * @param {unknown} name
+ * @returns {string}
+ */
+export function displayName(name) {
+  return sanitizeText(name, 40);
+}
+
+const sameName = (a, b) => displayName(a).toLowerCase() === displayName(b).toLowerCase();
 
 /**
  * @typedef {Object} LineupSummary
@@ -27,13 +38,13 @@ export function summarizeLineup(rows, instrumentRoleIds = ROLE_IDS.filter((id) =
   const list = Array.isArray(rows) ? rows : [];
   const empty = Object.fromEntries(ROLE_IDS.map((id) => [id, { count: 0, names: [] }]));
   const byRole = list.reduce((acc, row) => {
-    const name = firstName(row?.name);
+    const name = displayName(row?.name);
     if (!name) return acc;
     const role = ROLE_IDS.includes(row?.role) ? row.role : FALLBACK_ROLE_ID;
     const prev = acc[role];
     return { ...acc, [role]: { count: prev.count + 1, names: [...prev.names, name] } };
   }, empty);
-  const valid = list.filter((row) => firstName(row?.name));
+  const valid = list.filter((row) => displayName(row?.name));
   return {
     people: valid.length,
     total: valid.reduce((sum, row) => sum + clampGuests(row?.guests ?? 1), 0),
@@ -51,7 +62,9 @@ export function summarizeLineup(rows, instrumentRoleIds = ROLE_IDS.filter((id) =
 export function withOwnRsvp(rows, own) {
   const list = Array.isArray(rows) ? rows : [];
   if (!own?.name) return list;
-  const mine = firstName(own.name);
-  const exists = list.some((row) => firstName(row?.name) === mine && row?.role === own.role);
-  return exists ? list : [...list, { name: own.name, role: own.role, guests: own.guests }];
+  // the sheet may already hold this RSVP (same person, maybe with an older role) — never count twice
+  const exists = list.some((row) => sameName(row?.name, own.name));
+  return exists
+    ? list.map((row) => (sameName(row?.name, own.name) ? { ...row, role: own.role, guests: own.guests } : row))
+    : [...list, { name: own.name, role: own.role, guests: own.guests }];
 }

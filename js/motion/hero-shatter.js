@@ -150,7 +150,7 @@ export function initHeroShatter({ gsap }, { section, stage, title, captions, cue
   });
 
   const fixed = { immediateRender: false };
-  tl.fromTo(title, { scale: 1, autoAlpha: 1, filter: 'blur(0px)' }, { scale: 0.7, autoAlpha: 0, filter: 'blur(14px)', duration: 0.9, ...fixed }, 0)
+  tl.fromTo(title, { scale: 1, autoAlpha: 1, y: 0 }, { scale: 0.72, autoAlpha: 0, y: -40, duration: 0.9, ...fixed }, 0)
     .fromTo(cap0, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -40, duration: 0.6, ...fixed }, 0)
     .fromTo(cue, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, ...fixed }, 0)
     .fromTo(cap1, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.5, ...fixed }, 0.6)
@@ -189,7 +189,7 @@ export function initHeroShatter({ gsap }, { section, stage, title, captions, cue
       stagger: { amount: 0.55, from: 'random' },
       onComplete: resolve
     });
-    gsap.fromTo(title, { autoAlpha: 0, scale: 1.12, filter: 'blur(20px)' }, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 1.8, ease: 'expo.out', delay: 0.2 });
+    gsap.fromTo(title, { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: 1.8, ease: 'expo.out', delay: 0.2 });
     gsap.fromTo([cap0, cue], { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: 1.1, stagger: 0.15 });
   });
 

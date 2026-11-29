@@ -10,12 +10,14 @@
  *
  * doPost  — appends an RSVP row (called by the site with a text/plain JSON body).
  * doGet   — returns { ok, rows: [{ name, role, guests }] } for ?event=YYYY-MM-DD.
- *           Only first names are returned; phones and notes never leave the sheet.
+ *           Names are shown on the site's lineup (set SHOW_FULL_NAMES = false for first names only).
+ *           Phones and notes never leave the sheet.
  */
 const SHEET_NAME = 'RSVP';
 const HEADERS = ['timestamp', 'eventKey', 'event', 'name', 'role', 'guests', 'amount', 'phone', 'note'];
 const ROLES = ['guitar', 'bass', 'drums', 'keys', 'vocals', 'winds', 'party'];
 const MAX_ROWS_RETURNED = 500;
+const SHOW_FULL_NAMES = true;
 
 function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -95,7 +97,7 @@ function doGet(e) {
     .slice(-MAX_ROWS_RETURNED)
     .map(function (r) {
       return {
-        name: String(r[3]).replace(/^'/, '').split(' ')[0],
+        name: SHOW_FULL_NAMES ? String(r[3]).replace(/^'/, '').trim() : String(r[3]).replace(/^'/, '').split(' ')[0],
         role: ROLES.indexOf(r[4]) >= 0 ? r[4] : 'party',
         guests: Number(r[5]) || 1
       };

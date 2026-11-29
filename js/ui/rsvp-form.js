@@ -161,7 +161,7 @@ export function initRsvpForm({ getConfig, onSubmitted, scrollTo }) {
       }
       saveOwnRsvp(event.isoDate, { ...result.value, savedAt: new Date().toISOString() });
       document.getElementById('passActions')?.classList.add('is-ready');
-      onSubmitted();
+      onSubmitted(result.value);
       cooldown = SUBMIT_COOLDOWN_MS;
       issuePass(passCard);
       const r = passCard.getBoundingClientRect();

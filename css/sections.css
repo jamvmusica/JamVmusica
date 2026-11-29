@@ -172,26 +172,46 @@ html:not(.motion) .rail__viewport { overflow-x: auto; scroll-snap-type: x mandat
 .stat__num { font-size: clamp(3rem, 8vw, 5.6rem); font-weight: 900; line-height: 0.9; letter-spacing: -0.05em; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .stat__of { font-size: 0.5em; color: var(--fg-3); -webkit-text-fill-color: var(--fg-3); }
 .stat__label { color: var(--fg-2); font-weight: 600; }
-.lineup__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.slot {
+.poster { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.poster__row {
+  position: relative;
   display: grid;
-  grid-template-columns: 64px 1fr auto;
+  grid-template-columns: minmax(110px, 0.22fr) 1fr auto;
   align-items: center;
-  gap: 1rem;
-  padding: 12px 18px 12px 12px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
-  transition: border-color 0.4s, background-color 0.4s, transform 0.5s var(--ease);
+  gap: 0.6rem 1.6rem;
+  min-height: clamp(84px, 11vw, 128px);
+  padding: 0.7rem clamp(12px, 2vw, 24px);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
 }
-.slot:hover { transform: translateY(-3px); }
-.slot.is-filled { border-color: rgba(46, 230, 166, 0.35); background: rgba(46, 230, 166, 0.06); }
-.slot__img { width: 64px; height: 64px; overflow: hidden; border-radius: 14px; }
-.slot__img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.7); transition: filter 0.4s; }
-.slot.is-filled .slot__img img { filter: none; }
-.slot__body { display: flex; flex-direction: column; min-width: 0; }
-.slot__label { font-size: 1.15rem; font-weight: 800; }
-.slot__names { overflow: hidden; color: var(--fg-2); font-size: 0.92rem; text-overflow: ellipsis; white-space: nowrap; }
-.slot__count { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--fg-3); }
-.slot.is-filled .slot__count { color: var(--mint); }
+.poster__img { position: absolute; inset: 0 auto 0 0; z-index: -1; width: 46%; opacity: 0.22; transition: width 0.9s var(--ease), opacity 0.5s; }
+.poster__img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.6); }
+.poster__img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--bg)); }
+.poster__row.is-filled .poster__img { opacity: 0.42; }
+.poster__row.is-filled .poster__img img { filter: none; }
+.poster__row:hover .poster__img { width: 70%; opacity: 0.6; }
+.poster__role { display: flex; flex-direction: column; gap: 2px; color: var(--fg-2); font-weight: 700; }
+.poster__latin { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.14em; color: var(--amber); }
+.poster__names { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; min-width: 0; }
+.poster__name {
+  font-family: 'Karantina', var(--font);
+  font-size: clamp(2.3rem, 5.4vw, 4.6rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+}
+.poster__name.is-open { color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28); font-weight: 400; }
+.poster__name.is-star { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.poster__tag { align-self: center; padding: 3px 10px; border: 1px solid rgba(255, 181, 71, 0.55); border-radius: 999px; background: rgba(255, 181, 71, 0.14); color: #ffd9a1; font-size: 0.8rem; font-weight: 800; }
+.poster__name.is-you { text-decoration: underline 3px var(--mint); text-underline-offset: 0.12em; }
+.poster__sep { color: var(--fg-3); font-size: 1.6rem; }
+.poster__more { color: var(--fg-2); font-family: var(--mono); font-weight: 700; }
+.poster__count { font-family: var(--mono); font-size: 1.5rem; font-weight: 700; color: var(--fg-3); }
+.poster__row.is-filled .poster__count { color: var(--mint); }
+@media (max-width: 640px) {
+  .poster__row { grid-template-columns: 1fr auto; }
+  .poster__role { grid-column: 1 / -1; flex-direction: row; gap: 0.5rem; align-items: baseline; }
+  .poster__img { width: 70%; }
+}
 .lineup__note { margin-top: 1.5rem; }

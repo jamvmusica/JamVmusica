@@ -14,12 +14,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Karantina:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
   <link rel="preload" as="image" href="assets/img/morph-guitar.jpg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/sections.css">
   <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/exploded.css">
+  <link rel="stylesheet" href="css/entrance.css">
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
 </head>
 <body>
@@ -44,6 +46,19 @@
     </div>
   </div>
 
+  <!-- ============ ENTRANCE: tonight's band, announced on the beat ============ -->
+  <div class="entrance" id="entrance" role="dialog" aria-modal="true" aria-labelledby="entranceTitle" hidden>
+    <div class="entrance__lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="entrance__inner">
+      <p class="eyebrow entrance__eyebrow" id="entranceEyebrow"></p>
+      <p class="entrance__greet" id="entranceGreet" hidden></p>
+      <h2 class="entrance__title" id="entranceTitle">הלהקה של הערב</h2>
+      <ol class="entrance__lineup" id="entranceLineup"></ol>
+      <p class="entrance__foot" id="entranceFoot"></p>
+    </div>
+    <button class="entrance__skip" id="entranceSkip" type="button">דלגו ›</button>
+  </div>
+
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="nav__inner">
@@ -53,6 +68,8 @@
       </button>
       <nav class="nav__links" aria-label="ניווט ראשי">
         <a href="#event">האירוע</a>
+        <a href="#snare">התוף</a>
+        <a href="#guitar">הגיטרה</a>
         <a href="#studio">האולפן</a>
         <a href="#instruments">הכלים</a>
         <a href="#lineup">הלהקה</a>
@@ -105,6 +122,21 @@
       <div class="manifesto__pin">
         <div class="manifesto__bg"><img src="assets/img/manifesto.jpg" alt="" loading="lazy" decoding="async"></div>
         <p class="manifesto__text" id="manifestoText">אצלנו אין רשימת עולים ואין תור לבמה. מגיעים, מחברים כבל, ו<em>נכנסים לגרוב</em> מתי שמרגישים. זה לא הופעה — זה <em>ג׳אם של חברים.</em></p>
+      </div>
+    </section>
+
+    <!-- ============ 2b. SNARE — a real Pearl snare comes apart ============ -->
+    <section class="xp xp--snare" id="snare" aria-labelledby="snareTitle">
+      <div class="xp__pin">
+        <div class="xp__glow" aria-hidden="true"></div>
+        <header class="xp__head">
+          <p class="eyebrow">פרק 01 · התוף</p>
+          <h2 class="h2" id="snareTitle">כל מכה מתחילה כאן.</h2>
+          <p class="xp__lead muted">סנר אחד, עשרות חלקים. גללו — ותראו אותו מתפרק ומתחבר מחדש.</p>
+        </header>
+        <div class="xp__stage" aria-hidden="true"><div class="xp__group"></div></div>
+        <p class="sr-only">סנר Pearl מתפרק לחלקיו: חישוק עליון ותחתון, מוטות מתיחה, עור REMO, גוף התוף, תפסים, מנגנון שחרור ומיתרי סנר.</p>
+        <p class="xp__foot" aria-hidden="true">SCROLL · גללו</p>
       </div>
     </section>
 
@@ -171,6 +203,21 @@
       </div>
     </section>
 
+    <!-- ============ 3c. GUITAR — the Les Paul lifts apart, strings stay attached ============ -->
+    <section class="xp xp--guitar" id="guitar" aria-labelledby="guitarTitle">
+      <div class="xp__pin">
+        <div class="xp__glow" aria-hidden="true"></div>
+        <header class="xp__head">
+          <p class="eyebrow">פרק 02 · המיתרים</p>
+          <h2 class="h2" id="guitarTitle">שישה מיתרים. אינסוף ג׳אם.</h2>
+          <p class="xp__lead muted">הגיטרה נפתחת לפניכם — והמיתרים נשארים מתוחים עד הרגע שהיא נסגרת.</p>
+        </header>
+        <div class="xp__stage" aria-hidden="true"><div class="xp__group"></div></div>
+        <p class="sr-only">גיטרת לס פול מתפרקת לחלקיה: צוואר, שני פיקאפים, גשר, סטופבר וכפתורים, והמיתרים נמתחים ביניהם.</p>
+        <p class="xp__foot" aria-hidden="true">SCROLL · גללו</p>
+      </div>
+    </section>
+
     <!-- ============ 4. STUDIO — exploded stack ============ -->
     <section class="studio" id="studio" aria-labelledby="studioTitle">
       <div class="studio__pin">
@@ -225,7 +272,7 @@
           <div class="stat"><span class="stat__num" dir="ltr"><span id="statRoles">0</span><span class="stat__of" id="statRolesOf">/6</span></span><span class="stat__label">כלים מכוסים</span></div>
         </div>
       </header>
-      <ul class="lineup__grid" id="lineupGrid" data-reveal></ul>
+      <ul class="poster" id="lineupGrid" data-reveal></ul>
       <p class="lineup__note muted small" id="lineupNote"></p>
     </section>
 
@@ -320,7 +367,7 @@
     <div class="finale__bottom container">
       <p>© ג׳אםוזיקה · ג׳אם של חברים</p>
       <details class="credits">
-        <summary>קרדיט לצילומים (Unsplash)</summary>
+        <summary>קרדיטים (צילומים · Unsplash, דגימות · CC BY 3.0)</summary>
         <ul id="creditsList"></ul>
       </details>
     </div>

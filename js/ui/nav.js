@@ -1,5 +1,4 @@
-import { isSoundOn, setSound } from '../audio/engine.js';
-import { strum } from '../audio/instruments.js';
+import { isSoundOn } from '../audio/engine.js';
 
 /** @param {HTMLElement} btn */
 export function syncSoundButton(btn) {
@@ -11,9 +10,9 @@ export function syncSoundButton(btn) {
 
 /**
  * Glass nav: scrolled state, progress line, active section link and the sound toggle.
- * @param {{ nav: HTMLElement, progress: HTMLElement, soundBtn: HTMLElement, links: HTMLAnchorElement[], ScrollTrigger?: any }} parts
+ * @param {{ nav: HTMLElement, progress: HTMLElement, soundBtn: HTMLElement, links: HTMLAnchorElement[], ScrollTrigger?: any, onToggleSound: (on: boolean) => Promise<unknown> }} parts
  */
-export function initNav({ nav, progress, soundBtn, links, ScrollTrigger }) {
+export function initNav({ nav, progress, soundBtn, links, ScrollTrigger, onToggleSound }) {
   const onScroll = () => {
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     progress.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`;
@@ -22,10 +21,9 @@ export function initNav({ nav, progress, soundBtn, links, ScrollTrigger }) {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  soundBtn.addEventListener('click', () => {
-    setSound(!isSoundOn());
+  soundBtn.addEventListener('click', async () => {
+    await onToggleSound(!isSoundOn());
     syncSoundButton(soundBtn);
-    if (isSoundOn()) strum([164.81, 246.94, 329.63, 415.3], 0.04, 0.22);
   });
   syncSoundButton(soundBtn);
 

@@ -11,7 +11,7 @@ export function initManifesto({ gsap }, { section, text, bg }) {
   const words = splitWords(text);
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: pinned(section, 0.6) });
   tl.fromTo(bg, { scale: 1.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.5, duration: 1 }, 0)
-    .fromTo(words, { opacity: 0.1, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, stagger: 0.7 / words.length }, 0.1)
+    .fromTo(words, { opacity: 0.12, y: 14 }, { opacity: 1, y: 0, duration: 0.12, stagger: 0.7 / words.length }, 0.1)
     .fromTo(text, { scale: 1 }, { scale: 0.92, autoAlpha: 0, duration: 0.15, immediateRender: false }, 0.88);
 }
 

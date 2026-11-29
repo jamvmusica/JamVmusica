@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeLineup, firstName, withOwnRsvp } from '../js/core/lineup.js';
+import { summarizeLineup, firstName, displayName, withOwnRsvp } from '../js/core/lineup.js';
 import {
   sanitizeConfig, mergeConfig, configToSource, sanitizeHttpsUrl, sanitizeAssetPath
 } from '../js/core/config-schema.js';
 import { JAMUSICA_CONFIG } from '../js/config.js';
 
-test('firstName keeps only the first word', () => {
+test('firstName keeps only the first word; displayName keeps the full cleaned name', () => {
   assert.equal(firstName('  עומר   לוי '), 'עומר');
   assert.equal(firstName(undefined), '');
+  assert.equal(displayName('  איתי   לוי '), 'איתי לוי');
 });
 
 test('summarizeLineup counts roles, guests and covered instruments', () => {
@@ -22,18 +23,21 @@ test('summarizeLineup counts roles, guests and covered instruments', () => {
   assert.equal(s.people, 3);
   assert.equal(s.total, 7);
   assert.equal(s.byRole.drums.count, 2);
-  assert.deepEqual(s.byRole.drums.names, ['דנה', 'עומר']);
+  assert.deepEqual(s.byRole.drums.names, ['דנה כהן', 'עומר']);
   assert.equal(s.byRole.party.count, 1);
   assert.equal(s.coveredRoles, 1);
   assert.equal(summarizeLineup('garbage').people, 0);
 });
 
-test('withOwnRsvp appends only when missing and does not mutate', () => {
+test('withOwnRsvp appends only when missing, updates a changed role, never mutates', () => {
   const rows = [{ name: 'דנה', role: 'keys', guests: 1 }];
   const added = withOwnRsvp(rows, { name: 'עומר לוי', role: 'bass', guests: 1 });
   assert.equal(added.length, 2);
   assert.equal(rows.length, 1);
   assert.equal(withOwnRsvp(rows, { name: 'דנה', role: 'keys', guests: 1 }).length, 1);
+  const switched = withOwnRsvp(rows, { name: 'דנה', role: 'vocals', guests: 2 });
+  assert.deepEqual(switched, [{ name: 'דנה', role: 'vocals', guests: 2 }]);
+  assert.equal(rows[0].role, 'keys');
   assert.equal(withOwnRsvp(rows, null), rows);
 });
 

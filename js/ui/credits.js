@@ -1,6 +1,6 @@
 import { el } from './dom.js';
 
-/** Photo credits (all photos: Unsplash License, free to use). */
+/** Credits — photos: Unsplash License; sax samples: CC BY 3.0 (attribution required). */
 const CREDITS = Object.freeze([
   ['גיטרה חשמלית', 'Guilherme Paiva', 'https://unsplash.com/photos/OzSAqN4MjNE'],
   ['מערכת תופים', 'Gary Sandoz', 'https://unsplash.com/photos/76tH13OhnLs'],
@@ -19,7 +19,12 @@ const CREDITS = Object.freeze([
   ['שירה', 'Max Ovcharenko', 'https://unsplash.com/photos/8bSSUiqAYNk'],
   ['סקסופון', 'benjamin lehman', 'https://unsplash.com/photos/0h2F-Ib2Zdo'],
   ['קונפטי', 'Samuel Regan-Asante', 'https://unsplash.com/photos/3BcNKoySAq0'],
-  ['להקה על במה', 'Vishnu R Nair', 'https://unsplash.com/photos/m1WZS5ye404']
+  ['להקה על במה', 'Vishnu R Nair', 'https://unsplash.com/photos/m1WZS5ye404'],
+  ['סנר (מפורק)', 'Pearl Drums', 'https://unsplash.com/photos/TwKGvKSAEI0'],
+  ['עור הסנר', 'Pearl Drums', 'https://unsplash.com/photos/7V_0OSQiO_E'],
+  ['מיתרי הסנר', 'Pearl Drums', 'https://unsplash.com/photos/5rgvY2-1-KI'],
+  ['גיטרת לס פול (מפורקת)', 'Maxime Favier', 'https://unsplash.com/photos/0s6QRBTNRbM'],
+  ['דגימות סקסופון (CC BY 3.0)', 'nbrosowsky / tonejs-instruments', 'https://github.com/nbrosowsky/tonejs-instruments']
 ]);
 
 /** @param {HTMLElement | null} list */

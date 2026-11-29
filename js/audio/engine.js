@@ -56,6 +56,8 @@ function buildGraph() {
 /** Create/resume the context. Must be called from a user gesture at least once. */
 export function unlockAudio() {
   try {
+    // iOS 17+: play through the silent switch like a music app does.
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
     if (!ctx) ctx = buildGraph();
     if (ctx?.state === 'suspended') ctx.resume().catch((error) => console.warn('[audio] resume failed', error));
   } catch (error) {

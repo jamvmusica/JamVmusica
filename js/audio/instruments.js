@@ -50,8 +50,8 @@ export function pluck(freq, { dur = 2.4, vol = 0.45, bright = 3600, delay = 0 } 
   src.start(t);
 }
 
-/** Open Eadd9 strum by default. */
-export function strum(chord = [82.41, 123.47, 164.81, 207.65, 246.94, 369.99], spread = 0.03, vol = 0.3) {
+/** Fmaj9-family strum — in key with the site groove (C major). */
+export function strum(chord = [87.31, 130.81, 174.61, 220, 261.63, 329.63], spread = 0.03, vol = 0.3) {
   chord.forEach((f, i) => pluck(f, { vol, delay: i * spread }));
 }
 
@@ -125,7 +125,7 @@ export function drumFill() {
 }
 
 /** Warm electric-piano style chord. */
-export function keysChord(freqs = [220, 261.63, 329.63, 392, 493.88]) {
+export function keysChord(freqs = [174.61, 220, 261.63, 329.63, 392]) {
   const audio = getAudio();
   if (!audio) return;
   const t = audio.ctx.currentTime + 0.02;
@@ -136,7 +136,7 @@ export function keysChord(freqs = [220, 261.63, 329.63, 392, 493.88]) {
 }
 
 /** Sung "aah" using two formant filters on a vibrato sawtooth. */
-export function vocalAah(freqs = [220, 277.18, 329.63]) {
+export function vocalAah(freqs = [220, 261.63, 329.63]) {
   const audio = getAudio();
   if (!audio) return;
   const { ctx } = audio;
@@ -168,18 +168,18 @@ export function vocalAah(freqs = [220, 277.18, 329.63]) {
   });
 }
 
-/** Bluesy saxophone lick (A minor pentatonic). */
+/** Saxophone lick (A minor / C major pentatonic, in key with the groove). */
 export function saxLick() {
   const audio = getAudio();
   if (!audio) return;
   const t = audio.ctx.currentTime + 0.02;
-  [[440, 0, 0.16], [523.25, 0.14, 0.16], [587.33, 0.28, 0.14], [622.25, 0.4, 0.08], [659.25, 0.48, 0.3], [587.33, 0.8, 0.14], [523.25, 0.95, 0.14], [440, 1.1, 0.6]]
+  [[440, 0, 0.16], [523.25, 0.14, 0.16], [587.33, 0.28, 0.14], [659.25, 0.42, 0.3], [783.99, 0.75, 0.16], [659.25, 0.92, 0.14], [587.33, 1.06, 0.14], [523.25, 1.2, 0.6]]
     .forEach(([f, at, d]) => osc(audio, { type: 'sawtooth', freq: f, t: t + at, dur: d, vol: 0.1, filter: 1900 }));
 }
 
 /** Deep bass groove. */
 export function bassLine() {
-  [[55, 0], [55, 0.22], [82.41, 0.44], [73.42, 0.66], [65.41, 0.88]]
+  [[43.65, 0], [87.31, 0.2], [43.65, 0.4], [87.31, 0.6], [82.41, 0.8], [73.42, 1.0]]
     .forEach(([f, d]) => pluck(f, { vol: 0.65, bright: 900, dur: 1.2, delay: d }));
 }
 

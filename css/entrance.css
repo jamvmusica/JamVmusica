@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Entrance: "tonight's band" — festival-poster lineup that assembles on the beat
+   ========================================================================== */
+.entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: calc(var(--nav-h) + 2svh) var(--gutter) 9svh;
+  background: radial-gradient(90% 70% at 50% 0%, #1a1426 0%, var(--bg) 60%);
+  clip-path: inset(0 0 0 0);
+}
+html.is-entrance body { overflow: hidden; }
+.entrance__lights { position: absolute; inset: 0; pointer-events: none; }
+.entrance__lights i {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  width: 70vmax;
+  height: 140vmax;
+  margin-left: -35vmax;
+  transform-origin: 50% 0;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 0deg 168deg, rgba(255, 210, 140, 0.22) 176deg, rgba(255, 210, 140, 0.32) 180deg, rgba(255, 210, 140, 0.22) 184deg, transparent 192deg 360deg);
+  filter: blur(6px);
+  opacity: 0.55;
+  animation: sweep 7s ease-in-out infinite alternate;
+}
+.entrance__lights i:nth-child(2) { animation-duration: 9s; animation-delay: -3s; background: conic-gradient(from 180deg at 50% 0%, transparent 0deg 170deg, rgba(139, 92, 246, 0.3) 180deg, transparent 190deg 360deg); }
+.entrance__lights i:nth-child(3) { animation-duration: 11s; animation-delay: -6s; background: conic-gradient(from 180deg at 50% 0%, transparent 0deg 171deg, rgba(255, 77, 109, 0.26) 180deg, transparent 189deg 360deg); }
+@keyframes sweep { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+.entrance::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: radial-gradient(35% 25% at 30% 70%, rgba(255, 255, 255, 0.05), transparent 70%), radial-gradient(40% 30% at 70% 60%, rgba(255, 255, 255, 0.04), transparent 70%);
+  animation: haze 14s ease-in-out infinite alternate;
+}
+@keyframes haze { to { transform: translate3d(-6%, -4%, 0) scale(1.1); } }
+.entrance.is-beat .entrance__lights i { animation-play-state: running; opacity: 0.85; transition: opacity 0.05s; }
+.entrance .entrance__lights i { transition: opacity 0.45s ease-out; }
+
+.entrance__inner { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.6rem; width: min(1180px, 100%); text-align: center; }
+.entrance__eyebrow { margin: 0; animation: rise 0.9s var(--ease) both; }
+.entrance__greet {
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border: 1px solid rgba(255, 181, 71, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 181, 71, 0.1);
+  color: #ffd9a1;
+  font-weight: 700;
+  animation: rise 0.9s 0.15s var(--ease) both;
+}
+.entrance__title {
+  margin: 0.2rem 0 0.8rem;
+  font-family: 'Karantina', var(--font);
+  font-size: clamp(3.4rem, 11vw, 8.5rem);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #fff 30%, rgba(255, 255, 255, 0.55));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rise 1.1s 0.1s var(--ease) both;
+}
+.entrance__lineup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: clamp(8px, 1.2vw, 14px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.act {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: clamp(110px, 17svh, 190px);
+  padding: 14px 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  text-align: start;
+  opacity: 0;
+  transform: translateY(40px) scale(0.94);
+  clip-path: inset(100% 0 0 0 round 18px);
+  transition: opacity 0.5s var(--ease), transform 0.9s var(--ease), clip-path 0.9s var(--ease), border-color 0.4s;
+}
+.act.is-in { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 18px); }
+.act__media { position: absolute; inset: 0; z-index: -1; }
+.act__media img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9) brightness(0.55); transform: scale(1.12); transition: transform 1.6s var(--ease), filter 0.4s; }
+.act.is-in .act__media img { transform: scale(1); }
+.act::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 20%, rgba(7, 7, 10, 0.92)); }
+.act:not(.is-filled) .act__media img { filter: grayscale(1) brightness(0.32); }
+.act__role { display: flex; gap: 0.45rem; align-items: baseline; color: rgba(255, 255, 255, 0.75); font-size: 0.85rem; font-weight: 700; }
+.act__latin { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--amber); }
+.act__names { display: flex; flex-wrap: wrap; gap: 0 0.7rem; margin-top: 2px; }
+.act__name {
+  font-family: 'Karantina', var(--font);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 700;
+  line-height: 0.95;
+  color: #fff;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+}
+.act__name.is-open { color: rgba(255, 255, 255, 0.38); font-weight: 400; }
+.act__who { display: inline-flex; align-items: center; gap: 0.45rem; }
+.act__name.is-star { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.act__tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: #062b1d;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.act__tag--star { background: rgba(255, 181, 71, 0.18); border: 1px solid rgba(255, 181, 71, 0.55); color: #ffd9a1; }
+.act__more { position: absolute; top: 12px; inset-inline-end: 14px; color: rgba(255, 255, 255, 0.7); font-family: var(--mono); font-size: 0.8rem; font-weight: 700; }
+.entrance.is-beat .act.is-in { border-color: rgba(255, 181, 71, 0.45); }
+.entrance.is-beat .act.is-in .act__media img { filter: saturate(1.05) brightness(0.68); transition: filter 0.05s; }
+.entrance__foot { margin: 1rem 0 0; color: var(--fg-2); font-weight: 600; animation: rise 0.9s 1.2s var(--ease) both; }
+.entrance__skip {
+  position: absolute;
+  bottom: calc(3svh + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: var(--gutter);
+  z-index: 2;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--fg);
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .entrance__lineup { grid-template-columns: 1fr 1fr; }
+  .act { min-height: 96px; padding: 10px 12px; border-radius: 14px; }
+  .act__name { font-size: 1.75rem; }
+  .act__role { font-size: 0.72rem; }
+}
+@media (max-height: 700px) and (min-width: 601px) { .act { min-height: 96px; } }

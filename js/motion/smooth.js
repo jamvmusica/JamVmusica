@@ -6,7 +6,8 @@
 export function initSmoothScroll({ gsap, ScrollTrigger, Lenis }) {
   if (!Lenis) return null;
   try {
-    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.4 });
+    // wheel/trackpad get the silky interpolation; touch keeps native momentum (smoothest on phones)
+    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true, syncTouch: false, wheelMultiplier: 0.85 });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
