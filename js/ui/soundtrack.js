@@ -1,5 +1,5 @@
 import { startGroove, stopGroove, setScene, setStems, onStep, grooveLevel, accent, nextStepIn, isGrooveRunning, SCENES } from '../audio/groove.js';
-import { setSound, isSoundOn } from '../audio/engine.js';
+import { setSound, isSoundOn, restSilentSwitch } from '../audio/engine.js';
 import { pluck, blip, strum } from '../audio/instruments.js';
 
 /*
@@ -14,6 +14,7 @@ const SECTION_SCENES = [
 const ROLE_STEM = { drums: 'drums', bass: 'bass', keys: 'keys', guitar: 'guitar', vocals: 'vox', winds: 'lead', party: 'perc' };
 let current = 'hero';
 let soloTimer = 0;
+let duckTimer = 0; // the band stepped back for an instrument card
 
 /** Crossfade the mix as sections scroll into view. */
 export function bindSceneMixer(ScrollTrigger) {
@@ -27,7 +28,7 @@ export function bindSceneMixer(ScrollTrigger) {
       onToggle: (self) => {
         if (!self.isActive) return;
         current = scene;
-        if (!soloTimer) setScene(scene);
+        if (!soloTimer && !duckTimer) setScene(scene);
       },
     });
   });
@@ -67,7 +68,10 @@ export function startBeatVisuals() {
 export async function toggleSoundtrack(on) {
   setSound(on);
   if (on) await startGroove(current);
-  else stopGroove();
+  else {
+    stopGroove();
+    restSilentSwitch();
+  }
   return isSoundOn();
 }
 
@@ -106,6 +110,28 @@ export function celebrateRole(role) {
   accent('crash', 0.6);
   clearTimeout(soloTimer);
   soloTimer = window.setTimeout(() => { soloTimer = 0; setScene(current, 1.4); }, 4300);
+}
+
+/**
+ * Someone tapped an instrument card while the soundtrack plays: drop the band back so the
+ * instrument can be heard (it plays its own tempo), then bring the mix back.
+ * @param {number} seconds
+ */
+export function duckFor(seconds) {
+  if (!isGrooveRunning() || seconds <= 0) return;
+  const base = SCENES[current] ?? SCENES.hero;
+  const quiet = Object.fromEntries(Object.keys(base).filter((k) => k !== 'filter').map((k) => [k, (base[k] ?? 0) * 0.15]));
+  setStems({ ...quiet, filter: 1800 }, 0.25);
+  clearTimeout(duckTimer);
+  duckTimer = window.setTimeout(endDuck, seconds * 1000);
+}
+
+/** The instrument cards went quiet (rang out or were stopped): bring the band back. */
+export function endDuck() {
+  if (!duckTimer) return;
+  clearTimeout(duckTimer);
+  duckTimer = 0;
+  if (!soloTimer && isGrooveRunning()) setScene(current, 1.2);
 }
 
 export const currentScene = () => current;

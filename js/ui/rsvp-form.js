@@ -132,6 +132,16 @@ export function initRsvpForm({ getConfig, getRows, onSubmitted }) {
     setError(field, '');
     if (field === 'name') sync();
   }));
+  // The phone keyboard's ⏎ says "next": go to the next thing to fill in instead of sending a
+  // half-empty form (the instrument chips come after the phone; the last field sends).
+  const NEXT = { name: () => inputs.phone, phone: () => chips.querySelector('.chip'), note: () => inputs.youtube };
+  Object.entries(NEXT).forEach(([field, next]) => inputs[field]?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    const target = next();
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  }));
 
   const showErrors = (errors) => {
     FIELDS.forEach((f) => setError(f, errors[f] ?? ''));
@@ -146,7 +156,8 @@ export function initRsvpForm({ getConfig, getRows, onSubmitted }) {
   const keepInView = (buttonTop) => {
     const navH = document.getElementById('nav')?.offsetHeight ?? 64;
     const box = done.getBoundingClientRect();
-    const target = Math.max(navH + 12, Math.min(buttonTop - box.height * 0.5, window.innerHeight - box.height - 16));
+    const visible = window.visualViewport?.height ?? window.innerHeight; // the part the keyboard doesn't cover
+    const target = Math.max(navH + 12, Math.min(buttonTop - box.height * 0.5, visible - box.height - 16));
     if (Math.abs(box.top - target) > 1) window.scrollBy(0, box.top - target);
   };
 

@@ -1,6 +1,7 @@
 import { GUITAR_DATA } from './data/guitar-data.js';
 import { createPart, addAnchor, createLabels, driveScene, amount, partTransform, clamp01, easeInOut, lerp, crossing, headOpacity, glowWriter, claim } from './exploded.js';
 import { el } from '../ui/dom.js';
+import { screenHeight } from './viewport.js';
 
 /*
  * The flat-lay Les Paul lies down in space and lifts apart: knobs spin off, the hardware levitates,
@@ -58,10 +59,11 @@ function placeSegment(node, a, b) {
 }
 
 function sizeGroup(group) {
-  const landscape = window.innerWidth > window.innerHeight * 1.05;
+  const vh = screenHeight(); // not innerHeight: the keyboard must not resize the guitar
+  const landscape = window.innerWidth > vh * 1.05;
   const h = landscape
-    ? Math.min(window.innerWidth * 0.8, window.innerHeight * 1.42)
-    : Math.min(window.innerHeight * 0.7, window.innerWidth * 1.75);
+    ? Math.min(window.innerWidth * 0.8, vh * 1.42)
+    : Math.min(vh * 0.7, window.innerWidth * 1.75);
   group.style.height = `${Math.round(h)}px`;
   group.style.width = `${Math.round(h * GUITAR_DATA.aspect)}px`;
   return landscape;
@@ -80,7 +82,7 @@ export function initGuitarScene(libs, { section, onAccent, onEnter }) {
   const parts = Object.fromEntries(GUITAR_DATA.parts.map((def) => [def.id, createPart(group, def, `xp__part--${def.id}`)]));
   const strings = buildStrings(group);
   let landscape = sizeGroup(group);
-  window.addEventListener('resize', () => { landscape = sizeGroup(group); }, { passive: true });
+  window.addEventListener('screenchange', () => { landscape = sizeGroup(group); });
 
   const labels = createLabels(pin, LABELS.map((d) => ({ ...d, anchor: addAnchor(parts[d.part], d.at[0], d.at[1]) })));
   const cues = Object.fromEntries(Object.entries(SOUNDS).map(([id, sound]) => [id, crossing(0.3, () => {

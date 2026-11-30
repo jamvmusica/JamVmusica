@@ -176,7 +176,7 @@ function bindDeck(root) {
     if (!row || (e.target instanceof Element && e.target.closest('a'))) return;
     showSong(Number(row.dataset.index));
   });
-  window.addEventListener('resize', () => layout(false), { passive: true });
+  window.addEventListener('screenchange', () => layout(false)); // turned / resized, not the keyboard
 }
 
 /**

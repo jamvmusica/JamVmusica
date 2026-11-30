@@ -18,6 +18,7 @@ import { renderCredits } from './ui/credits.js';
 import { runEntrance } from './ui/entrance.js';
 import { bindSceneMixer, startBeatVisuals, snareAccent, guitarAccent, celebrateRole } from './ui/soundtrack.js';
 import { initSmoothScroll, scrollToTop } from './motion/smooth.js';
+import { initViewport, requestRefresh } from './motion/viewport.js';
 import { initHeroShatter, buildStaticHero, HERO_IMAGES } from './motion/hero-shatter.js';
 import { initDatePortal, initManifesto, initStudioStack, initReveals } from './motion/scenes.js';
 import { initScrollFilm } from './motion/scroll-film.js';
@@ -46,7 +47,9 @@ function renderAll() {
 function initMotion() {
   const { gsap, ScrollTrigger } = libs;
   gsap.registerPlugin(ScrollTrigger);
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  // ScrollTrigger must never re-measure by itself: a refresh scrolls to the top and back, and on a
+  // phone with the keyboard up that can land you anywhere. viewport.js decides when (never mid-typing).
+  ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'DOMContentLoaded' });
 
   initDatePortal(libs, {
     section: $('#hero'),
@@ -71,7 +74,7 @@ function initMotion() {
   initSnareScene(libs, { section: $('#snare'), onAccent: snareAccent });
   initScrollFilm(libs, { section: $('#film'), canvas: $('#filmCanvas'), film: config.film });
   initGuitarScene(libs, { section: $('#guitar'), onAccent: guitarAccent });
-  initStudioStack(libs, { section: $('#studio'), scene: $('.stack__scene'), layers: $$('.layer'), features: $$('.feature'), price: $('.studio__price') });
+  initStudioStack(libs, { section: $('#studio'), scene: $('.stack__scene'), layers: $$('.layer'), features: $$('.feature'), price: $('.studio__price'), steps: $$('.studio__steps i') });
   initReveals(libs, { finaleChars: splitChars($('#finaleBig')), finaleImg: $('.finale__media img'), finale: $('#finale') });
   bindSceneMixer(ScrollTrigger);
   return hero;
@@ -81,6 +84,8 @@ async function boot() {
   forgetDeviceRsvps();
   const root = document.documentElement;
   root.classList.toggle('motion', canAnimate);
+  let animated = canAnimate;
+  initViewport({ onChange: () => { if (animated) libs.ScrollTrigger.refresh(); } });
   initConfetti($('#fxCanvas'));
   initCursor($('.cursor'));
 
@@ -92,7 +97,6 @@ async function boot() {
 
   // An animation failure must never take the RSVP form / admin / lineup down with it.
   let hero = null;
-  let animated = canAnimate;
   if (animated) {
     try {
       hero = initMotion();
@@ -117,12 +121,7 @@ async function boot() {
 
   // The band and the setlist arrive from the sheet after the page is laid out: measure again,
   // so reveals and the scenes below them line up with where things really are.
-  let remeasure = 0;
-  onLineupRendered(() => {
-    if (!animated) return;
-    clearTimeout(remeasure);
-    remeasure = window.setTimeout(() => libs.ScrollTrigger.refresh(), 120);
-  });
+  onLineupRendered(requestRefresh);
 
   initNav({ nav: $('#nav'), progress: $('#navProgress') });
   const rsvp = initRsvpForm({
@@ -144,7 +143,7 @@ async function boot() {
       renderAll();
       rsvp.refresh();
       refreshLineup(config, libs.gsap);
-      if (animated) libs.ScrollTrigger.refresh();
+      requestRefresh();
     },
     onSingleTap: () => scrollToTop(lenis),
     lockScroll: (locked) => (locked ? lenis?.stop() : lenis?.start()),

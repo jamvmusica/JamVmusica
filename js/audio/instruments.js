@@ -1,5 +1,24 @@
 import { getAudio } from './engine.js';
 
+let forced = null;
+/** Where these synth voices play: the soundtrack (only when it's on), or a bus handed in by withAudio. */
+const current = () => forced ?? getAudio();
+
+/**
+ * Run synth calls on a given output (e.g. the always-audible stage bus) instead of the soundtrack.
+ * Every voice here schedules synchronously, so the override only lives for this call.
+ * @param {{ ctx: AudioContext, out: AudioNode, reverb: AudioNode, noise: AudioBuffer }} audio
+ * @param {() => void} fn
+ */
+export function withAudio(audio, fn) {
+  forced = audio;
+  try {
+    fn();
+  } finally {
+    forced = null;
+  }
+}
+
 /** Envelope helper: quick attack, exponential release. */
 function envGain(ctx, t, peak, attack, release) {
   const g = ctx.createGain();
@@ -16,7 +35,7 @@ function route(audio, node, wet = true) {
 
 /** Karplus–Strong plucked string. */
 export function pluck(freq, { dur = 2.4, vol = 0.45, bright = 3600, delay = 0 } = {}) {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   const { ctx } = audio;
   const sr = ctx.sampleRate;
@@ -110,7 +129,7 @@ const crash = (audio, t) => noiseHit(audio, { t, dur: 1.4, vol: 0.16, type: 'hig
 
 /** Short rock fill ending on a crash. */
 export function drumFill() {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   const t = audio.ctx.currentTime + 0.02;
   const step = 0.11;
@@ -126,7 +145,7 @@ export function drumFill() {
 
 /** Warm electric-piano style chord. */
 export function keysChord(freqs = [174.61, 220, 261.63, 329.63, 392]) {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   const t = audio.ctx.currentTime + 0.02;
   freqs.forEach((f, i) => {
@@ -137,7 +156,7 @@ export function keysChord(freqs = [174.61, 220, 261.63, 329.63, 392]) {
 
 /** Sung "aah" using two formant filters on a vibrato sawtooth. */
 export function vocalAah(freqs = [220, 261.63, 329.63]) {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   const { ctx } = audio;
   const t = ctx.currentTime + 0.02;
@@ -170,7 +189,7 @@ export function vocalAah(freqs = [220, 261.63, 329.63]) {
 
 /** Saxophone lick (A minor / C major pentatonic, in key with the groove). */
 export function saxLick() {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   const t = audio.ctx.currentTime + 0.02;
   [[440, 0, 0.16], [523.25, 0.14, 0.16], [587.33, 0.28, 0.14], [659.25, 0.42, 0.3], [783.99, 0.75, 0.16], [659.25, 0.92, 0.14], [587.33, 1.06, 0.14], [523.25, 1.2, 0.6]]
@@ -185,7 +204,7 @@ export function bassLine() {
 
 /** Crowd swell + major chord. */
 export function crowdCheer() {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   const t = audio.ctx.currentTime + 0.02;
   noiseHit(audio, { t, dur: 1.6, vol: 0.2, type: 'bandpass', freq: 1300, q: 0.5 });
@@ -194,7 +213,7 @@ export function crowdCheer() {
 
 /** Happy birthday melody on the keys voice. */
 export function birthdaySong() {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   const t = audio.ctx.currentTime + 0.05;
   const beat = 0.36;
@@ -208,7 +227,7 @@ export function birthdaySong() {
 
 /** Tiny UI blip. */
 export function blip(freq = 880) {
-  const audio = getAudio();
+  const audio = current();
   if (!audio) return;
   osc(audio, { type: 'sine', freq, t: audio.ctx.currentTime, dur: 0.18, vol: 0.08 });
 }

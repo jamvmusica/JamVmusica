@@ -158,7 +158,7 @@
 }
 
 /* ---------- FINALE ---------- */
-.finale { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: 100svh; overflow: hidden; isolation: isolate; }
+.finale { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: var(--vh); overflow: hidden; isolation: isolate; }
 .finale__media { position: absolute; inset: 0; z-index: -1; }
 .finale__media img { width: 100%; height: 100%; object-fit: cover; }
 .finale__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, rgba(7, 7, 10, 0.45) 35%, rgba(7, 7, 10, 0.85) 100%); }

@@ -140,7 +140,7 @@ export function initScrollFilm({ ScrollTrigger }, { section, canvas, film }) {
   const onFrame = () => { lastDrawn = -1; if (!active) draw(); };
   section.hidden = false;
   resize();
-  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('screenchange', resize); // not on every keyboard resize: that would blank the canvas
 
   if (hasSequence) {
     total = loadSequence(film.framesPattern, film.frameCount, frames, onFrame);

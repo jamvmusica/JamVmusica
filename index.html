@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl" class="no-js is-loading">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
   <title>ג׳אםוזיקה — ג׳אם של חברים</title>
   <meta name="description" content="ג׳אםהולדת לאיילה · 06.12 · אולפני ג׳וי, ראשון לציון. מגיעים לנגן ולשיר.">
   <meta name="theme-color" content="#07070a">
@@ -226,6 +226,7 @@
           <li class="feature"><span class="feature__num" dir="ltr">03</span><h3>הקלטת מולטי־טראק</h3><p>כל הערב נקלט ערוץ־ערוץ. הרגע שלכם נשמר.</p></li>
         </ol>
         <p class="studio__price" id="studioPriceValue" hidden></p>
+        <div class="studio__steps" aria-hidden="true"><i><b dir="ltr">01</b></i><i><b dir="ltr">02</b></i><i><b dir="ltr">03</b></i></div>
       </div>
     </section>
 
@@ -235,7 +236,7 @@
         <div>
           <p class="eyebrow">הלהקה של הערב</p>
           <h2 class="h2" id="stageTitle">על מה אתם עולים?</h2>
-          <p class="muted stage__lead">בכל כלי יש מקום לכמה נגנים. לחצו על כלי כדי לשמוע אותו.</p>
+          <p class="muted stage__lead">בכל כלי יש מקום לכמה נגנים. לחצו על כלי כדי לשמוע אותו, ועל כמה כלים כדי לשמוע אותם מנגנים יחד.</p>
         </div>
         <div class="stats">
           <div class="stat"><span class="stat__num" id="statPeople" dir="ltr">0</span><span class="stat__label">מגיעים</span></div>
@@ -288,13 +289,13 @@
 
           <div class="field">
             <label for="rsvpName">שם מלא</label>
-            <input id="rsvpName" name="name" type="text" autocomplete="name" required maxlength="40" placeholder="איך קוראים לך?" aria-describedby="err-name">
+            <input id="rsvpName" name="name" type="text" autocomplete="name" enterkeyhint="next" required maxlength="40" placeholder="איך קוראים לך?" aria-describedby="err-name">
             <p class="field__error" id="err-name" aria-live="polite"></p>
           </div>
 
           <div class="field">
             <label for="rsvpPhone">טלפון</label>
-            <input id="rsvpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" required placeholder="050-0000000" aria-describedby="err-phone">
+            <input id="rsvpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" dir="ltr" maxlength="16" required placeholder="050-0000000" aria-describedby="err-phone">
             <p class="field__error" id="err-phone" aria-live="polite"></p>
           </div>
 
@@ -306,13 +307,13 @@
 
           <div class="field">
             <label for="rsvpNote">שיר שבא לך לג׳מג׳ם <span class="muted">(לא חובה)</span></label>
-            <input id="rsvpNote" name="note" type="text" maxlength="120" placeholder="למשל: Superstition" aria-describedby="err-note">
+            <input id="rsvpNote" name="note" type="text" enterkeyhint="next" maxlength="120" placeholder="למשל: Superstition" aria-describedby="err-note">
             <p class="field__error" id="err-note" aria-live="polite"></p>
           </div>
 
           <div class="field">
             <label for="rsvpYoutube">קישור ליוטיוב <span class="muted">(לא חובה)</span></label>
-            <input id="rsvpYoutube" name="youtube" type="url" inputmode="url" dir="ltr" maxlength="200" placeholder="https://youtu.be/…" aria-describedby="err-youtube">
+            <input id="rsvpYoutube" name="youtube" type="url" inputmode="url" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr" maxlength="200" placeholder="https://youtu.be/…" aria-describedby="err-youtube">
             <p class="field__error" id="err-youtube" aria-live="polite"></p>
           </div>
 
@@ -363,7 +364,7 @@
     <div class="finale__bottom container">
       <p>© ג׳אםוזיקה · ג׳אם של חברים</p>
       <details class="credits">
-        <summary>קרדיטים (צילומים · Unsplash, דגימות · CC BY 3.0)</summary>
+        <summary>קרדיטים (צילומים · Unsplash, דגימות · CC BY 3.0 ו־CC0)</summary>
         <ul id="creditsList"></ul>
       </details>
     </div>

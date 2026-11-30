@@ -23,7 +23,10 @@
   --nav-h: 64px;
   --radius: 22px;
   --gutter: clamp(20px, 5vw, 64px);
+  /* One screen, and 1% of it. js/motion/viewport.js pins both to pixels at load, so the phone
+     keyboard or an in-app browser shrinking the page while you type can't change the page length. */
   --vh: 100svh;
+  --sv: 1svh;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

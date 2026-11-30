@@ -1,4 +1,5 @@
 import { splitWords } from '../ui/dom.js';
+import { screenHeight } from './viewport.js';
 
 const pinned = (trigger) => ({ trigger, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true });
 
@@ -111,10 +112,16 @@ export function initEventZoom({ gsap }, { section, mask, getFocus, img, eyebrow 
  * @param {{ gsap: any }} libs
  * @param {{ section: HTMLElement, scene: HTMLElement, layers: HTMLElement[], features: HTMLElement[], price: HTMLElement }} parts
  */
-export function initStudioStack({ gsap }, { section, scene, layers, features, price }) {
+export function initStudioStack({ gsap }, { section, scene, layers, features, price, steps = [] }) {
   const count = layers.length;
-  const STEP = 1.3;
-  const END = 1.2 + count * STEP + 0.1;
+  // Timeline units. Each photo gets a long stretch of scroll where it is lifted and its caption
+  // just sits there to be read; a quick flick can't skip past it unseen.
+  const OPEN = 1.1; // the stack fans out
+  const STEP = 2; // one photo + its caption
+  const RISE = 0.45;
+  const at = (i) => OPEN + i * STEP;
+  const END = at(count); // the last caption has gone
+  const TOTAL = END + 1.3; // the stack closes, then a beat to breathe
   const ease = gsap.parseEase('power2.inOut');
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const span = (t, from, dur) => ease(clamp01((t - from) / dur)); // 0 → 1 over [from, from + dur]
@@ -124,41 +131,54 @@ export function initStudioStack({ gsap }, { section, scene, layers, features, pr
   // Every frame is computed from the scroll position alone, so scrolling back up shows exactly
   // what scrolling down showed (stacked from/to tweens on one element can leave stale states).
   const render = (t) => {
-    const gap = Math.min(150, window.innerHeight * 0.15, window.innerWidth * 0.2);
-    const tilted = window.innerWidth < 700 ? 0.64 : 0.78;
+    const narrow = window.innerWidth < 700;
+    // phones: a steeper, straighter fan so the lifted photo rises up the screen, not off its side
+    const gap = Math.min(150, screenHeight() * 0.15, window.innerWidth * (narrow ? 0.2 : 0.2));
+    const tilted = narrow ? 0.82 : 0.78;
+    const rx = narrow ? 52 : 56;
+    const rz = narrow ? 18 : 32;
     const open = span(t, 0, 1);
     const close = span(t, END, 0.9);
+    const spread = open * (1 - close);
+    const scale = close > 0 ? lerp(tilted, 0.92, close) : lerp(0.94, tilted, open);
+    // the fan grows upwards from the bottom photo: slide it down by half its height to keep it centred
+    const fan = (count - 1) * gap * Math.sin((rx * Math.PI) / 180) * scale * spread;
     gsap.set(scene, {
-      rotationX: 56 * open * (1 - close),
-      rotationZ: 32 * open * (1 - close),
-      scale: close > 0 ? lerp(tilted, 0.9, close) : lerp(0.92, tilted, open),
+      rotationX: rx * spread,
+      rotationZ: rz * spread,
+      scale,
+      y: fan * 0.55,
+      x: -fan * 0.5 * Math.tan((rz * Math.PI) / 180),
     });
-    const at = (i) => 1.2 + i * STEP;
-    const dims = layers.map((_, i) => pulse(t, at(i), 0.4, 0.8, 0.4));
+    const lifts = layers.map((_, i) => pulse(t, at(i), RISE, STEP - RISE, RISE));
     layers.forEach((layer, i) => {
       const flat = (count - 1 - i) * 2;
       const rest = (count - 1 - i) * gap;
-      const lift = pulse(t, at(i), 0.5, 0.75, 0.5);
-      const dim = Math.max(0, ...dims.filter((_, j) => j !== i));
+      const dim = Math.max(0, ...lifts.filter((_, j) => j !== i));
       gsap.set(layer, {
-        z: lerp(flat, rest, open * (1 - close)) + lift * gap * 0.9,
-        opacity: 1 - 0.72 * dim,
-        filter: `brightness(${(1 + 0.15 * lift).toFixed(3)})`,
+        z: lerp(flat, rest, spread) + lifts[i] * gap * (narrow ? 0.8 : 1),
+        opacity: 1 - 0.75 * dim,
+        filter: `brightness(${(1 + 0.18 * lifts[i]).toFixed(3)})`,
       });
     });
     features.forEach((feature, i) => {
-      const shown = span(t, at(i) + 0.1, 0.4);
-      const gone = span(t, at(i) + 0.85, 0.3);
-      gsap.set(feature, { autoAlpha: shown * (1 - gone), y: 30 * (1 - shown) - 30 * gone });
+      const shown = span(t, at(i) + 0.15, 0.35);
+      const gone = span(t, at(i) + STEP - 0.5, 0.35);
+      gsap.set(feature, { autoAlpha: shown * (1 - gone), y: 26 * (1 - shown) - 26 * gone });
     });
-    const p = span(t, END + 0.6, 0.5);
+    steps.forEach((step, i) => {
+      step.style.setProperty('--fill', clamp01((t - at(i)) / STEP).toFixed(3));
+      step.classList.toggle('is-on', lifts[i] > 0.5);
+    });
+    const p = span(t, END + 0.5, 0.5);
     gsap.set(price, { autoAlpha: p, y: 40 * (1 - p) });
   };
 
   let tl = null; // ScrollTrigger may call onRefresh while the timeline is still being created
   const redraw = () => render(tl ? tl.time() : 0);
-  tl = gsap.timeline({ scrollTrigger: { ...pinned(section), onRefresh: redraw }, onUpdate: redraw });
-  tl.to({}, { duration: END + 1.5, ease: 'none' });
+  // a little scrub smoothing: a fast flick still plays the motion instead of teleporting through it
+  tl = gsap.timeline({ scrollTrigger: { ...pinned(section), scrub: 0.6, onRefresh: redraw }, onUpdate: redraw });
+  tl.to({}, { duration: TOTAL, ease: 'none' });
   redraw();
 }
 

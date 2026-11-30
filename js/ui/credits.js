@@ -1,6 +1,6 @@
 import { el } from './dom.js';
 
-/** Credits — photos: Unsplash License; sax samples: CC BY 3.0 (attribution required). */
+/** Credits — photos: Unsplash License; instrument samples: CC BY 3.0 (attribution required) and CC0. */
 const CREDITS = Object.freeze([
   ['גיטרה חשמלית', 'Guilherme Paiva', 'https://unsplash.com/photos/OzSAqN4MjNE'],
   ['מערכת תופים', 'Gary Sandoz', 'https://unsplash.com/photos/76tH13OhnLs'],
@@ -24,7 +24,8 @@ const CREDITS = Object.freeze([
   ['עור הסנר', 'Pearl Drums', 'https://unsplash.com/photos/7V_0OSQiO_E'],
   ['מיתרי הסנר', 'Pearl Drums', 'https://unsplash.com/photos/5rgvY2-1-KI'],
   ['גיטרת לס פול (מפורקת)', 'Maxime Favier', 'https://unsplash.com/photos/0s6QRBTNRbM'],
-  ['דגימות סקסופון (CC BY 3.0)', 'nbrosowsky / tonejs-instruments', 'https://github.com/nbrosowsky/tonejs-instruments']
+  ['דגימות גיטרה, בס, פסנתר וסקסופון (CC BY 3.0)', 'nbrosowsky / tonejs-instruments', 'https://github.com/nbrosowsky/tonejs-instruments'],
+  ['דגימות תופים ומחיאות כפיים (CC0)', 'Versilian Community Sample Library', 'https://github.com/sgossner/VCSL']
 ]);
 
 /** @param {HTMLElement | null} list */
